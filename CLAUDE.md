@@ -25,6 +25,19 @@
 | `web/shim.js` | AI 接口转接层：提供 `window.claude.use("sample" / "downloads" / "db" / "user")`，`sample` 转给用户自己的 API（DeepSeek、通义千问、智谱、Kimi、Anthropic、OpenAI、Gemini）。设置存在 localStorage `legal-english-reader-ai`，不进备份。 |
 | `tools/` | 检查与测试（playwright）。 |
 
+## 检查与测试
+
+```bash
+python3 build.py
+(cd out && nohup python3 -m http.server 8765 >/dev/null 2>&1 &)
+NODE_PATH=$(npm root -g) node tools/check.js 1        # 第 1 课各部分桌面与手机：报错、横向溢出
+NODE_PATH=$(npm root -g) node tools/test_scratch.js   # 临时精读（out/，模拟 window.claude）
+NODE_PATH=$(npm root -g) node tools/test_ai.js        # AI 接口（dist/ 单文件，模拟 DeepSeek、Anthropic 服务器）
+python3 tools/verbatim.py 1                           # 逐字核对第 1 课原文与 sources/L01.md
+```
+
+新增存储集合时，同时加进 `exportJSON()`、`RSN`、`rsParse()`、`rsCount()`、`rsMerge()`、`rsPush()`，并补测试。
+
 存储：学习记录在 localStorage，前缀 `ler-<course.id>-`；段落键统一为 `l{课号}-p{段号}`。
 
 ## 三、进度
@@ -34,9 +47,9 @@
 | 0 | 新仓库，只复制代码 | ✅ |
 | 1a | `course.py` 配置；生成器读配置；段落键统一 | ✅ |
 | 1b | 前端去掉写死的课程信息（提示词、考试题型与分值、标签、存储前缀）；“Claude”改称“AI”；去掉外部字体 | ✅ |
-| 1c | AI 设置加 Anthropic（Claude） | ✅（未用真实 key 测过） |
-| 1d | 临时精读 | 待做 |
-| 1e | 测试改为通用 | 待做（`tools/test_*.js` 仍按作者原课程写，阶段 2 有示范课后一起改） |
+| 1c | AI 设置加 Anthropic（Claude） | ✅（模拟服务器测过，未用真实 key 测过） |
+| 1d | 临时精读：首页入口、`#scratch`，粘贴英文 → AI 返回标注片段、译文、讲解；标注只落在原文逐字出现、互不重叠的片段上；段落键 `l0-p{n}`，试译、批改、提问、高亮、收录与正文共用；存储键 `scratch`，已加进备份与恢复 | ✅ |
+| 1e | 测试 | 部分：新增 `tools/test_scratch.js`、`tools/test_ai.js`；原课程的其余测试（简答、翻译与写作、术语与复习、作业、题库、模拟测、恢复）未带进本仓库，阶段 2 有示范课后按示范课重写 |
 | 2 | 示范课（公有领域材料，七个部分齐全） | 待做 |
 | 3 | 给使用者的 AI 制作手册、提示词、资料准备指南 | 待做 |
 | 4 | 按手册从零做一课实测，改手册与代码 | 待做 |

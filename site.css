@@ -876,3 +876,14 @@ details.steps[open] > summary::before { content: "－"; }
 .rs-msg { font-size: 13.5px; line-height: 1.7; margin: 0; }
 .rs-msg.bad { color: #b4412c; }
 .rs-msg.good { color: var(--s); }
+
+/* 临时精读 */
+.home-scr { margin-top: -32px; border-left-color: var(--muted); }
+.scr-form { display: flex; flex-direction: column; gap: 10px; }
+.scr-row { display: flex; flex-wrap: wrap; gap: 10px 18px; }
+.scr-row label { display: flex; align-items: center; gap: 8px; font-size: 14px; flex: 1 1 16rem; }
+.scr-row input { flex: 1 1 auto; min-width: 0; padding: 6px 8px; border: 1px solid var(--rule); border-radius: 4px; font: inherit; background: #fff; }
+#scr-in { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--rule); border-radius: 4px; font-family: var(--f-en); font-size: 15px; line-height: 1.7; resize: vertical; }
+.scr-cnt { margin-right: auto; color: var(--muted); font-size: 13px; }
+.scr-warn { color: var(--muted); font-size: 13px; }
+.ai-on .ai-off-only { display: none; }

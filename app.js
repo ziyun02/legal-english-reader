@@ -35,14 +35,14 @@
   var CO = CAT.course, EX = CO.exam, XN = EX.name, LBL = CO.labels;
   var QP = EX.qa.pts, TP = EX.trans.pts;   // 问答、段落翻译每题满分
   var QR = { points: Math.round(QP * 0.6 * 2) / 2, evidence: Math.round(QP * 0.2 * 2) / 2 }; QR.language = QP - QR.points - QR.evidence; // 问答评分：要点、课文依据、英文表达 3:1:1
-  function LN(no) { return CO.lessonLabel.replace("{no}", no); }
+  function LN(no) { return Number(no) === 0 ? "临时精读" : CO.lessonLabel.replace("{no}", no); }
   function allN() { var n = LESSONS.filter(function (L) { return !!L.bank; }).length; return n > 1 ? n + " 课" : "各课"; }
   var LESSONS = CAT.lessons, LMAP = {}, PMAP = {}, LORDER = {};
   LESSONS.forEach(function (L, i) {
     LMAP[L.id] = L; LORDER[L.no] = i;
     L.parts.forEach(function (p, j) { p.lesson = L; p.idx = j + 1; PMAP[p.id] = p; });
   });
-  function lessonByNo(no) { for (var i = 0; i < LESSONS.length; i++) if (LESSONS[i].no === Number(no)) return LESSONS[i]; return null; }
+  function lessonByNo(no) { if (Number(no) === 0) return SCR_L; for (var i = 0; i < LESSONS.length; i++) if (LESSONS[i].no === Number(no)) return LESSONS[i]; return null; }
   function pkey(lesson, n) { return "l" + lesson + "-p" + n; }
   function parseKey(k) { var m = /^l(\d+)-p(\d+)$/.exec(k); return m ? { lesson: +m[1], n: +m[2] } : null; }
   function lsParaKey(k) { return "para-" + k; }
@@ -60,7 +60,7 @@
     return null;
   }
   function guideTitle() { var h = document.querySelector("#part-body .gd-sec h2"); return h ? h.textContent.trim() : "导读"; }
-  function lessonCtx(no) { var L = lessonByNo(no) || LESSONS[0]; return "" + LN(L.no) + "《" + L.en + "》（" + L.ctx + "）"; }
+  function lessonCtx(no) { if (Number(no) === 0) return "学生自选的课外英文材料（不是" + CO.textbook + "课文）"; var L = lessonByNo(no) || LESSONS[0]; return "" + LN(L.no) + "《" + L.en + "》（" + L.ctx + "）"; }
 
   /* ---------- state ---------- */
   var AI = { sample: null, db: null, dbNs: null, uid: null, downloads: null };
@@ -319,6 +319,7 @@
     else if (h === "gloss") showGlossAll();
     else if (/^bank-l\d+$/.test(h) && LMAP[h.slice(5)]) showBankBrowse(LMAP[h.slice(5)]);
     else if (/^t\//.test(h)) showTest(h.slice(2));
+    else if (h === "scratch" || h === "l0" || h === "l0-1") showScratch();
     else if (PMAP[h] && PMAP[h].status === "ready") showPart(PMAP[h]);
     else if (LMAP[h]) showLesson(LMAP[h]);
     else if (PMAP[h]) showLesson(PMAP[h].lesson);
@@ -2122,7 +2123,7 @@
   function exportJSON() {
     var paras = {};
     Object.keys(STATE).forEach(function (k) { if (hasWork(STATE[k])) paras[k] = STATE[k]; });
-    return JSON.stringify({ app: "" + CO.title + "", exported: new Date().toISOString(), synced: storeMode === "db", paras: paras, vocab: VOCAB, marks: MARKS, quiz: QUIZ, steps: STEPS, tests: TESTS, cards: CARDS, hw: HWS, short: SHORT }, null, 2);
+    return JSON.stringify({ app: "" + CO.title + "", exported: new Date().toISOString(), synced: storeMode === "db", paras: paras, vocab: VOCAB, marks: MARKS, quiz: QUIZ, steps: STEPS, tests: TESTS, cards: CARDS, hw: HWS, short: SHORT, scratch: SCR }, null, 2);
   }
   function exportMD() {
     var out = ["# " + CO.title + " · 收录本", "", "导出时间：" + new Date().toLocaleString(), ""];
@@ -2168,7 +2169,7 @@
 
   /* ---------- restore from a backup file (merge only: nothing here is deleted or overwritten) ---------- */
   var RS = null; // the backup read in, waiting for confirmation
-  var RSN = [["paras", "试译（段落）"], ["vocab", "收录本条目"], ["marks", "批注"], ["quiz", "练习题组记录"], ["steps", "汉译英分步提示"], ["tests", "单元测 / 模拟测 / 专项练习"], ["cards", "闪卡进度"], ["hw", "课后作业"], ["short", "简答题作答与批改"]];
+  var RSN = [["paras", "试译（段落）"], ["vocab", "收录本条目"], ["marks", "批注"], ["quiz", "练习题组记录"], ["steps", "汉译英分步提示"], ["tests", "单元测 / 模拟测 / 专项练习"], ["cards", "闪卡进度"], ["hw", "课后作业"], ["short", "简答题作答与批改"], ["scratch", "临时精读材料"]];
   function jcopy(x) { return x == null ? x : JSON.parse(JSON.stringify(x)); }
   function isObj(x) { return !!x && typeof x === "object" && !Array.isArray(x); }
   function rsParse(txt) {
@@ -2179,7 +2180,7 @@
       exported: str(b.exported), synced: b.synced,
       paras: isObj(b.paras) ? b.paras : {}, vocab: Array.isArray(b.vocab) ? b.vocab : [], marks: Array.isArray(b.marks) ? b.marks : [],
       quiz: isObj(b.quiz) ? b.quiz : {}, steps: isObj(b.steps) ? b.steps : {}, tests: Array.isArray(b.tests) ? b.tests : [],
-      cards: isObj(b.cards) ? b.cards : {}, hw: isObj(b.hw) ? b.hw : {}, short: isObj(b.short) ? b.short : {}
+      cards: isObj(b.cards) ? b.cards : {}, hw: isObj(b.hw) ? b.hw : {}, short: isObj(b.short) ? b.short : {}, scratch: Array.isArray(b.scratch) ? b.scratch : []
     };
   }
   function rsCount(b) {
@@ -2187,12 +2188,12 @@
       paras: Object.keys(b.paras).filter(function (k) { return parseKey(k) && hasWork(b.paras[k]); }).length,
       vocab: b.vocab.filter(function (v) { return v && v.id; }).length, marks: b.marks.filter(function (m) { return m && m.id && m.key; }).length,
       quiz: Object.keys(b.quiz).length, steps: Object.keys(b.steps).length, tests: b.tests.filter(function (t) { return t && t.id && Array.isArray(t.items); }).length,
-      cards: Object.keys(b.cards).length, hw: Object.keys(b.hw).length, short: Object.keys(b.short).length
+      cards: Object.keys(b.cards).length, hw: Object.keys(b.hw).length, short: Object.keys(b.short).length, scratch: b.scratch.filter(function (r) { return isObj(r) && r.id && Array.isArray(r.paras); }).length
     };
   }
   // Merges the backup into what this page holds, with the same rules used when two devices meet. Returns what changed.
   function rsMerge(b) {
-    var ch = { paras: [], vocab: [], marks: [], quiz: [], steps: [], tests: [], cards: [], hw: [], short: [] };
+    var ch = { paras: [], vocab: [], marks: [], quiz: [], steps: [], tests: [], cards: [], hw: [], short: [], scratch: [] };
     var same = function (x, y) { return JSON.stringify(x) === JSON.stringify(y); };
     Object.keys(b.paras).forEach(function (k) {
       var v = b.paras[k]; if (!parseKey(k) || !isObj(v)) return;
@@ -2250,6 +2251,7 @@
     });
     lsSet("vocab", JSON.stringify(VOCAB)); saveMarksLocal(); lsSet("quiz", JSON.stringify(QUIZ)); lsSet("steps", JSON.stringify(STEPS));
     saveTestsLocal(); lsSet("cards", JSON.stringify(CARDS)); lsSet("hw", JSON.stringify(HWS)); lsSet("short", JSON.stringify(SHORT));
+    ch.scratch = scrMerge(b.scratch);
     return ch;
   }
   // Writes what changed to the account; when the account is not connected yet, the next connection uploads it (local newer wins there).
@@ -2266,6 +2268,7 @@
     if (ch.cards.length) put("/cards/all", { m: CARDS, updated: Date.now() });
     ch.hw.forEach(function (k) { put("/hw/" + k, HWS[k]); });
     ch.short.forEach(function (id) { put("/short/" + id, SHORT[id]); });
+    ch.scratch.forEach(function (id) { var r = SCR.filter(function (x) { return x.id === id; })[0]; if (r) put("/scratch/" + id, r); });
     return Promise.all(jobs).then(function () { return fail; });
   }
   function rsMsg(t, cls) { var m = $("rs-msg"); m.textContent = t; m.className = "rs-msg" + (cls ? " " + cls : ""); }
@@ -2314,6 +2317,181 @@
       else rsMsg(head + "已全部保存到账号。", "good");
     });
   });
+
+  /* ---------- 临时精读：粘贴任意英文段落，AI 当场标注、讲解、给参考译文 ---------- */
+  // 记录：[{id, title, src, ts, paras: [{n, text, marks: [{k, text, gloss}], zh, notes: [[类别, 内容]]}]}]，存在本浏览器（键 scratch），进备份。
+  // 段落键 l0-p{n}：试译、批改、提问、高亮、收录都和讲义正文共用一套。
+  var SCR = [];
+  try { SCR = JSON.parse(lsGet("scratch") || "[]"); } catch (e) { SCR = []; }
+  if (!Array.isArray(SCR)) SCR = [];
+  SCR = SCR.filter(function (r) { return r && r.id && Array.isArray(r.paras); });
+  var SCR_L = { id: "l0", no: 0, en: "临时精读", zh: "自选材料精读", ctx: "学生自选的课外英文材料，不是教材课文", parts: [], virtual: true };
+  var SCR_P = { id: "l0-1", title: "临时精读", sub: "粘贴任意英文段落，AI 当场标注讲解", status: "ready", kind: "scratch", lesson: SCR_L, idx: 1, paras: [] };
+  SCR_L.parts = [SCR_P]; LMAP.l0 = SCR_L; PMAP["l0-1"] = SCR_P;
+  var SCR_MAX = 3000, SCR_PMAX = 8;
+  var SCR_NK = { "术语": "t", "拉丁": "l", "句式": "s", "语法": "g", "搭配": "c", "词汇": "c", "结构": "p", "联系": "r" };
+  function scrSave() { lsSet("scratch", JSON.stringify(SCR)); }
+  function scrSync() { SCR_P.paras = []; SCR.forEach(function (r) { r.paras.forEach(function (p) { SCR_P.paras.push(p.n); }); }); }
+  scrSync();
+  function scrEn(s) { return esc(s).replace(/«(.+?)»/g, "<span class=\"en\">$1</span>"); }
+  // 把 AI 给的标注放回原文：只认逐字出现在原文里、互不重叠的片段，其余丢掉（原文一个字也不改）
+  function scrMarked(text, marks) {
+    var used = [], out = "", pos = 0;
+    (marks || []).forEach(function (m) {
+      var t = str(m && m.text), k = str(m && m.k);
+      if (!t || "tlsgc".indexOf(k) < 0 || k.length !== 1) return;
+      var from = 0, at = -1;
+      while ((at = text.indexOf(t, from)) >= 0) {
+        var end = at + t.length, clash = used.some(function (u) { return at < u[1] && end > u[0]; });
+        if (!clash) break;
+        from = at + 1;
+      }
+      if (at >= 0) used.push([at, at + t.length, k, str(m.gloss)]);
+    });
+    used.sort(function (a, b) { return a[0] - b[0]; });
+    used.forEach(function (u) {
+      out += esc(text.slice(pos, u[0])) + "<span class=\"m " + u[2] + "\" tabindex=\"0\" role=\"button\" data-k=\"" + u[2] + "\" data-g=\"" + esc(u[3]) + "\">" + esc(text.slice(u[0], u[1])) + "</span>";
+      pos = u[1];
+    });
+    return out + esc(text.slice(pos));
+  }
+  function scrNote(kind, body) {
+    kind = str(kind);
+    if (kind === "法理") return "<aside class=\"box law\"><h4>法理延伸</h4><div>" + scrEn(str(body)) + "</div></aside>";
+    if (kind === "结构" && Array.isArray(body)) {
+      return "<div class=\"note\"><span class=\"tag k-p\">结构</span><dl class=\"parse\">" + body.map(function (r) { return Array.isArray(r) ? "<dt>" + esc(r[0]) + "</dt><dd>" + scrEn(str(r[1])) + "</dd>" : ""; }).join("") + "</dl></div>";
+    }
+    var k = SCR_NK[kind]; if (!k) { kind = "讲解"; k = "c"; }
+    return "<div class=\"note\"><span class=\"tag k-" + k + "\">" + esc(kind) + "</span><p>" + scrEn(str(body)) + "</p></div>";
+  }
+  function scrPara(p) {
+    var k = pkey(0, p.n);
+    return "<article class=\"para\" id=\"" + k + "\" data-key=\"" + k + "\" data-dir=\"e2c\">" +
+      "<div class=\"pn\"><span aria-hidden=\"true\">¶" + p.n + "</span><span class=\"badge\" id=\"badge-" + k + "\" hidden></span></div>" +
+      "<div class=\"main\"><p class=\"orig\" data-hl=\"" + k + "\" data-n=\"" + p.n + "\" data-label=\"¶" + p.n + "\">" + scrMarked(p.text, p.marks) + "</p>" +
+      "<details class=\"try\" id=\"tryd-" + k + "\"><summary>我的试译</summary><textarea class=\"try-in\" id=\"try-" + k + "\" data-key=\"" + k + "\" rows=\"4\" placeholder=\"先自己译一遍，写完点“提交批改”，再展开参考译文对照。\"></textarea>" +
+      "<div class=\"try-bar\"><span class=\"save\" id=\"save-" + k + "\"></span><button type=\"button\" class=\"btn sm ai-only grade\" id=\"grade-" + k + "\" data-key=\"" + k + "\">提交批改</button><button type=\"button\" class=\"btn sm ghost\" id=\"stop-" + k + "\" hidden>停止</button></div></details>" +
+      "<div class=\"fb\" id=\"fb-" + k + "\"></div>" +
+      "<details class=\"tr\"><summary>参考译文</summary><p class=\"zh\">" + esc(p.zh) + "</p></details>" +
+      "<button type=\"button\" class=\"linkbtn ai-only ask-para\" data-key=\"" + k + "\">就本段提问</button></div>" +
+      "<div class=\"notes\">" + (p.notes || []).map(function (x) { return Array.isArray(x) ? scrNote(x[0], x[1]) : ""; }).join("") + "</div></article>";
+  }
+  function scrItem(r) {
+    var a = r.paras[0].n, b = r.paras[r.paras.length - 1].n;
+    return "<section class=\"part scr-item\" id=\"scr-" + esc(r.id) + "\"><header class=\"part-h\"><p class=\"kicker\">临时精读 · " + hhmm(r.ts) + " · <span class=\"mono\">¶" + a + (b > a ? "–¶" + b : "") + "</span></p>" +
+      "<h2>" + esc(r.title || "未命名材料") + "</h2><p class=\"intro\">" + (r.src ? "出处：" + esc(r.src) + "　" : "") +
+      "<span class=\"scr-warn\">AI 现场生成，没有经过人工核对，讲解和译文可能有错。</span> <button type=\"button\" class=\"linkbtn scr-del\" data-id=\"" + esc(r.id) + "\">删除这份材料</button></p></header>" +
+      r.paras.map(scrPara).join("") + "</section>";
+  }
+  function scrSplit(raw) {
+    return str(raw).replace(/\r/g, "").split(/\n\s*\n/).map(function (x) { return x.replace(/\s+/g, " ").trim(); }).filter(Boolean);
+  }
+  function scrPrompt(ps, title, src) {
+    return [
+      "你是一位耐心、以鼓励为主的" + CO.subject + "导师。学生是" + CO.student + "，自己找来一段英文材料" + (title ? "（" + title + "）" : "") + (src ? "，出处：" + src : "") + "，想像精读教材课文一样精读它。请为每一段做标注、讲解和参考译文。",
+      "",
+      "【材料】（共 " + ps.length + " 段）",
+      ps.map(function (p, i) { return "[" + (i + 1) + "] " + p; }).join("\n\n"),
+      "",
+      "要求：",
+      "1. marks：从这一段原文里挑出值得讲的词句，每段 3 到 10 个。k 只能取 t（法律术语）、l（拉丁语或法律格言）、s（法律句式）、g（语法难点）、c（高频搭配）。text 必须逐字摘自原文（大小写、标点都一致），各条不要重叠。gloss 用中文写一两句（不超过 60 字），以“词条：释义”开头，术语给出规范中文译法。",
+      "2. zh：这一段的参考译文，准确、通顺，符合中文法律文本的风格。",
+      "3. notes：这一段的讲解，3 到 6 条，按重要性排列。每条是 [类别, 内容]，类别只能取：术语、拉丁、句式、语法、搭配、结构、法理。“结构”的内容是 [[\"主干\", \"…\"], [\"从句\", \"…\"]] 这样的列表，用来拆解长句；其余内容是中文字符串，引用英文时用 «» 括起来。“法理”讲背后的法律制度，可以联系中国法上相近的规定，但不确定的不要写。",
+      "4. title：给这份材料起一个简短的中文标题（不超过 20 字）" + (title ? "；学生已经起了标题，照抄即可。" : "。"),
+      "5. paras 与输入的段落一一对应，顺序相同，共 " + ps.length + " 项。",
+      "",
+      "只回复一个 JSON 对象，不要其他文字：{\"title\": \"...\", \"paras\": [{\"marks\": [{\"k\": \"t\", \"text\": \"原文片段\", \"gloss\": \"...\"}], \"zh\": \"...\", \"notes\": [[\"术语\", \"...\"], [\"结构\", [[\"主干\", \"...\"]]]]}]}"
+    ].join("\n");
+  }
+  function scrFormHTML() {
+    return "<section class=\"part scr-new\" id=\"scr-new\"><header class=\"part-h\"><p class=\"kicker\">临时精读</p><h2>粘贴一段英文，当场精读</h2>" +
+      "<p class=\"intro\">课外读到的判决、论文、法条英译、真题材料都可以。AI 会逐句标注术语、句式和搭配，写讲解，给参考译文；之后可以和讲义正文一样试译、请 AI 批改、选中词句提问、收进收录本。内容由 AI 现场生成，没有经过人工核对，重要的地方请自己核实。</p></header>" +
+      "<div class=\"scr-form\"><div class=\"scr-row\"><label>标题<input type=\"text\" id=\"scr-title\" maxlength=\"40\" placeholder=\"可不填，AI 会起一个\"></label><label>出处<input type=\"text\" id=\"scr-src\" maxlength=\"80\" placeholder=\"可不填，例如某判决书第 3 页\"></label></div>" +
+      "<textarea id=\"scr-in\" rows=\"8\" lang=\"en\" spellcheck=\"false\" placeholder=\"把英文粘贴在这里。段与段之间空一行；最多 " + SCR_PMAX + " 段、" + SCR_MAX + " 个字符（约 500 词）。\"></textarea>" +
+      "<div class=\"try-bar\"><span class=\"scr-cnt\" id=\"scr-cnt\"></span><button type=\"button\" class=\"btn ai-only\" id=\"scr-go\">开始精读</button><button type=\"button\" class=\"btn ghost\" id=\"scr-stop\" hidden>停止</button></div>" +
+      "<p class=\"empty ai-off-only\">临时精读要用 AI，请先点右上角“AI 设置”填入 API key。</p><div id=\"scr-msg\"></div></div></section>";
+  }
+  var scrCtl = null;
+  function showScratch() {
+    showView("part"); CUR.lesson = SCR_L; CUR.part = SCR_P;
+    crumbs([{ text: "临时精读" }]);
+    $("part-head").innerHTML = "<div><p class=\"eyebrow\">" + esc(CO.title) + " · 临时精读</p><h1>临时精读</h1><p class=\"zh-title\">粘贴任意英文段落，AI 当场逐句标注、讲解，给参考译文</p></div>";
+    PARAS = {}; CUR.keys = [];
+    $("progress").innerHTML = PROG_HTML; $("progress").classList.remove("pq");
+    $("toggle-exam").hidden = true;
+    var body = $("part-body");
+    body.classList.remove("wrong-only");
+    syncExamBtn();
+    scrSync();
+    var list = SCR.slice().sort(function (a, b) { return b.ts - a.ts; });
+    var toc = "<li><a href=\"#\" data-scroll=\"scr-new\"><span class=\"mono\">新</span>粘贴新材料</a></li>" + list.map(function (r) {
+      return "<li><a href=\"#\" data-scroll=\"scr-" + esc(r.id) + "\"><span class=\"mono\">¶" + r.paras[0].n + "</span>" + esc(r.title || "未命名材料") + "</a></li>";
+    }).join("");
+    body.innerHTML = "<template class=\"toc\">" + toc + "</template>" + scrFormHTML() + list.map(scrItem).join("") +
+      (list.length ? "" : "<p class=\"load-msg\">还没有精读过的材料。</p>");
+    initPart(SCR_P);
+    var ta = $("scr-in"), cnt = function () { var n = ta.value.length, ps = scrSplit(ta.value).length; $("scr-cnt").textContent = n ? ps + " 段 · " + n + " / " + SCR_MAX + " 字符" : ""; $("scr-cnt").className = "scr-cnt" + (n > SCR_MAX || ps > SCR_PMAX ? " errmsg" : ""); };
+    var dr = lsGet("scratch-draft"); if (dr) ta.value = dr;
+    cnt();
+    ta.addEventListener("input", function () { lsSet("scratch-draft", ta.value); cnt(); });
+    $("scr-go").addEventListener("click", scrRun);
+    $("scr-stop").addEventListener("click", function () { if (scrCtl) scrCtl.abort(); });
+    body.querySelectorAll(".scr-del").forEach(function (b) { b.addEventListener("click", function () { scrDelete(b.dataset.id); }); });
+    if (!pendingScroll) window.scrollTo(0, 0);
+  }
+  function scrMsg(h, cls) { var m = $("scr-msg"); if (m) { m.innerHTML = h; m.className = cls || ""; } }
+  function scrRun() {
+    var raw = $("scr-in").value, ps = scrSplit(raw), title = $("scr-title").value.trim(), src = $("scr-src").value.trim();
+    if (!ps.length) { scrMsg("<p class=\"errmsg\">先把英文粘贴进来。</p>"); return; }
+    if (raw.length > SCR_MAX || ps.length > SCR_PMAX) { scrMsg("<p class=\"errmsg\">太长了：最多 " + SCR_PMAX + " 段、" + SCR_MAX + " 个字符。可以分几次精读。</p>"); return; }
+    if (!/[A-Za-z]{3,}/.test(raw)) { scrMsg("<p class=\"errmsg\">没有找到英文。临时精读是给英文材料用的。</p>"); return; }
+    if (!AI.sample) { scrMsg("<p class=\"errmsg\">临时精读要用 AI，请先点右上角“AI 设置”填入 API key。</p>"); return; }
+    var go = $("scr-go"), stop = $("scr-stop");
+    go.disabled = true; stop.hidden = false;
+    scrMsg("<p class=\"busy\">AI 正在精读这 " + ps.length + " 段，通常需要半分钟到两分钟…</p>");
+    scrCtl = typeof AbortController === "function" ? new AbortController() : null;
+    AI.sample.json(scrPrompt(ps, title, src), scrCtl ? { signal: scrCtl.signal } : undefined).then(function (res) {
+      var out = res && Array.isArray(res.paras) ? res.paras : [];
+      if (!out.length) throw { code: "invalid_json" };
+      var n0 = 0; SCR.forEach(function (r) { r.paras.forEach(function (p) { if (p.n > n0) n0 = p.n; }); });
+      var rec = { id: "s" + Date.now().toString(36), title: title || str(res.title).slice(0, 40), src: src, ts: Date.now(), paras: [] };
+      ps.forEach(function (text, i) {
+        var o = out[i] && typeof out[i] === "object" ? out[i] : {};
+        rec.paras.push({ n: n0 + i + 1, text: text,
+          marks: (Array.isArray(o.marks) ? o.marks : []).filter(function (m) { return m && typeof m === "object"; }).slice(0, 14).map(function (m) { return { k: str(m.k), text: str(m.text), gloss: str(m.gloss) }; }),
+          zh: str(o.zh), notes: (Array.isArray(o.notes) ? o.notes : []).filter(Array.isArray).slice(0, 8) });
+      });
+      SCR.push(rec); scrSave();
+      lsSet("scratch-draft", "");
+      pendingScroll = "scr-" + rec.id;
+      showScratch();
+    }).catch(function (e) {
+      go.disabled = false; stop.hidden = true;
+      scrMsg(e && e.code === "cancelled" ? "<p class=\"muted\">已停止。</p>" : "<p class=\"errmsg\">" + esc(errCopy(e)) + "</p>");
+      if (hardOff(e)) aiOff();
+    }).then(function () { scrCtl = null; });
+  }
+  function scrDelete(id) {
+    var r = SCR.filter(function (x) { return x.id === id; })[0]; if (!r) return;
+    if (!window.confirm("删除“" + (r.title || "未命名材料") + "”？这份材料的标注、讲解、试译和批改都会删掉，收录本里的条目保留。")) return;
+    r.paras.forEach(function (p) { var k = pkey(0, p.n); delete STATE[k]; try { localStorage.removeItem(KEY + lsParaKey(k)); } catch (e) {} });
+    SCR = SCR.filter(function (x) { return x.id !== id; }); scrSave();
+    showScratch();
+  }
+  function scrMerge(list) {
+    var ch = [], byId = {};
+    SCR.forEach(function (r) { byId[r.id] = r; });
+    (list || []).forEach(function (r) {
+      if (!isObj(r) || !r.id || !Array.isArray(r.paras) || byId[r.id]) return;
+      var c = jcopy(r), used = {}, top = 0;
+      SCR.forEach(function (x) { x.paras.forEach(function (p) { used[p.n] = 1; if (p.n > top) top = p.n; }); });
+      // 两个浏览器各自做过临时精读时段号可能重复：重复的这份改用新段号（它在原浏览器里的试译不随之搬过来）
+      if (c.paras.some(function (p) { return used[p.n]; })) c.paras.forEach(function (p) { p.n = ++top; });
+      SCR.push(c); byId[c.id] = c; ch.push(c.id);
+    });
+    if (ch.length) { scrSave(); scrSync(); }
+    return ch;
+  }
 
   /* ---------- boot ---------- */
   /* ---------- unit tests & mock exam ---------- */
