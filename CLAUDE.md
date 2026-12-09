@@ -36,13 +36,17 @@ NODE_PATH=$(npm root -g) node tools/test_ai.js        # AI 接口（dist/ 单文
 NODE_PATH=$(npm root -g) node tools/test_practice.js  # 阅读与练习（词汇、完形、阅读选择与简答批改、判断，模拟 window.claude）
 NODE_PATH=$(npm root -g) node tools/test_tw.js        # 翻译与写作（导读、分步翻译、收录、作文与汉译英批改提示词）
 NODE_PATH=$(npm root -g) node tools/test_review.js    # 术语与复习（自编术语解说、原文例证、对照表、易混词、勘误汇总）
+NODE_PATH=$(npm root -g) node tools/test_hw.js        # 课后作业（术语、选择、简答批改、段落英译汉、句子汉译英）
+NODE_PATH=$(npm root -g) node tools/test_bank.js      # 题库（规模、单元测、问答通读、术语表与闪卡开放）；可带课号，默认 100
+NODE_PATH=$(npm root -g) node tools/test_mock.js      # 模拟测、专项练习、成绩分析、纸质试卷、术语总复习（按目录里有题库的课）
+NODE_PATH=$(npm root -g) node tools/test_restore.js   # 导出备份与从备份恢复
 python3 tools/verbatim.py 100                         # 逐字核对第 100 课（示范课）原文与 sources/L100.md
 python3 tools/verbatim.py 100 --spaces                # 另查空格与标点（页眉、脚注、换行处的提示可忽略）
 ```
 
 新增存储集合时，同时加进 `exportJSON()`、`RSN`、`rsParse()`、`rsCount()`、`rsMerge()`、`rsPush()`，并补测试。
 
-示范课的原文是公有领域材料，作为例外提交（`.gitignore` 里 `sources/*` 只放行 `L100*`）；使用者自己的课本放在 `sources/`，不会上传。
+示范课的原文是公有领域材料，自编作业原题也可以公开，作为例外提交（`.gitignore` 里 `sources/*` 只放行 `L100*` 和 `HW100.md`）；使用者自己的课本放在 `sources/`，不会上传。
 
 存储：学习记录在 localStorage，前缀 `ler-<course.id>-`；段落键统一为 `l{课号}-p{段号}`。
 
@@ -52,7 +56,7 @@ python3 tools/verbatim.py 100 --spaces                # 另查空格与标点（
 - **逐字核对的页眉处理**：`tools/verbatim.py` 只有在原文文件里写了 `<!-- verbatim: strip-page-headers -->` 时才去掉判决书页眉（示范课 `L100.md` 写了）。课本原文不要加这一行，核对时一行也不删。
 - **页脚**：阅读与练习的内容文件写了 `FOOT` 才用自定义页脚；不写时沿用“题目与阅读原文据课本……课后练习”，适合按课本练习做的课。
 - **完形填空**的短文不编 ¶，`verbatim.py` 不核对；课本的完形短文要人工对照。
-- `tools/test_practice.js`、`tools/test_tw.js`、`tools/test_review.js` 按示范课写，删掉示范课后要改成使用者自己的课或不再运行。
+- `tools/test_practice.js`、`test_tw.js`、`test_review.js`、`test_hw.js`、`test_restore.js` 按示范课写（`test_bank.js` 可带课号，`test_mock.js` 按目录里有题库的课），删掉示范课后要改成使用者自己的课或不再运行。
 - **AI 提示词里的“正在学习……”**：用 `course.py` 这一课的 `"book"`（示范课写“法律英语文本”），没写就用全站的 `textbook`（课本名）。讲解里“勘误”的名称用 `labels.err`（现为“原文勘误”，只放课本课时可改成“教材勘误”）。
 - **页脚**还有两处：`course.py` 某课写了 `"source"`，精读部分页脚写“原文据……”这一出处；翻译与写作内容文件写了 `FOOT` 就用它，否则沿用“翻译和写作题目据课本……”。
 
@@ -66,15 +70,15 @@ python3 tools/verbatim.py 100 --spaces                # 另查空格与标点（
 | 1c | AI 设置加 Anthropic（Claude） | ✅（模拟服务器测过，未用真实 key 测过） |
 | 1d | 临时精读：首页入口、`#scratch`，粘贴英文 → AI 返回标注片段、译文、讲解；标注只落在原文逐字出现、互不重叠的片段上；段落键 `l0-p{n}`，试译、批改、提问、高亮、收录与正文共用；存储键 `scratch`，已加进备份与恢复 | ✅ |
 | 1f | 没填 API key 时选中文字仍显示“问 AI”，点了由 `need-ai` 事件让 shim 打开 AI 设置；shim 在没有设置时沿用较早网页版的 `legal-web-ai`（只读） | ✅ |
-| 1e | 测试 | 部分：新增 `tools/test_scratch.js`、`tools/test_ai.js`；原课程的其余测试（简答、翻译与写作、术语与复习、作业、题库、模拟测、恢复）未带进本仓库，阶段 2 有示范课后按示范课重写 |
-| 2 | 示范课：Yates v. United States (2015)，内部编号 100、页面显示 Lesson 0（`course.py` 的 `shown`）。原文 `sources/L100.md`（由 `sources/L100-yates.pdf` 用 pdftotext -layout 提取，行末断词已按原件处理） | 进行中 |
+| 1e | 测试 | ✅ 全部按示范课重写：`test_scratch`、`test_ai`、`test_practice`（含简答）、`test_tw`、`test_review`、`test_hw`（含汉译英）、`test_bank`、`test_mock`、`test_restore` |
+| 2 | 示范课：Yates v. United States (2015)，内部编号 100、页面显示 Lesson 0（`course.py` 的 `shown`）。原文 `sources/L100.md`（由 `sources/L100-yates.pdf` 用 pdftotext -layout 提取，行末断词已按原件处理） | ✅ |
 | 2.1 | 正文（上）：Ginsburg 意见引言与第 I 部分，¶1–¶17，两节 | ✅ |
 | 2.2 | 正文（下）：第 II 部分 A–C 与结论，¶18–¶46，五节；略去两段（A 的连续判例引注与 Atlantic Cleaners 引文、B 的第 73 章编排一段），讲解中概述 | ✅ |
 | 2.3 | 判例精读：页首“案件一览”“三份意见逐项对照”；Alito 协同意见全文（¶47–¶54）、Kagan 反对意见选段（¶55–¶69，引言与 I、II 六段、III 与结语），四节；略去的反驳段在讲解中概述。`tools/verbatim.py` 比对时去掉判决书页眉 | ✅ |
 | 2.4 | 阅读与练习（题目自编）：词汇两组各 10 题（句子取自 ¶1–¶69）、完形 15 空（Kagan 立法史一段，不编 ¶）、阅读一 ¶70–¶71（5 选择 + 2 简答）、阅读二 ¶72–¶75（10 判断），材料均为 Kagan 反对意见未选段落；内容文件可写 `FOOT` 改页脚；测试 `tools/test_practice.js` | ✅ |
 | 2.5 | 翻译与写作：导读“法律条文的层级与引注的翻译”（自编；我国层级名称据《立法法》第六十五条官方英译）；英译汉 ¶76–¶77（Kagan 驳标题、驳条文位置）；汉译英 ¶78–¶80（《刑法》第三百零七条，参考译文为全国人大官方英译，拘役作 short-term custody；中英文均附在 `sources/L100.md`）；写作 ¶81（自编题 + 加练）。`course.py` 每课可写 `source` 改正文页脚，翻译与写作内容文件可写 `FOOT`；测试 `tools/test_tw.js` | ✅ |
 | 2.6 | 术语与复习：术语解说 8 条（自编；生成器新增块类型 `("w", 文字)` 讲义解说、`("q", 段号, 原句)` 原文例证，没有 `l{N}_lt.py` 也能生成；`RV` 可写 `lt_h`、`lt_label`、`lt_self_label`、`lt_quote_label`、`err_intro`，不写时沿用课本课的说法）；对照表“美国制定法解释方法与我国法律解释方法”5 组 18 张；易混词 11 组 22 题；答题表达 5 组；不新增 ¶。测试 `tools/test_review.js`；另用原课程 Lesson 7 回归过课本原文的写法 | ✅ |
-| 2.7 | 课后作业（自编）、题库 | 待做 |
+| 2.7 | 课后作业（自编，原题 `sources/HW100.md`）：术语 12、选择 6、简答 2（AI 15 分制）、段落英译汉 ¶82（Kagan 驳避免冗余）、句子汉译英 ¶83–¶87；题库 `l100_bank.py`：核心术语 56（自动收录后共 135）、英译汉 24 段、问答 15 道（作业原题 2）。生成器：汉译英段落的标注不再自动收进英译汉术语，翻译与写作术语表也按 `SKIP_AUTO` 过滤 | ✅ |
 | 3 | 给使用者的 AI 制作手册、提示词、资料准备指南 | 待做 |
 | 4 | 按手册从零做一课实测，改手册与代码 | 待做 |
 | 5 | 使用教程、README、许可证、公开与 Release | 待做（等作者确认许可证） |

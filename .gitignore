@@ -4,6 +4,7 @@ dist/
 sources/*
 !sources/L100.md
 !sources/L100-yates.pdf
+!sources/HW100.md
 node_modules/
 __pycache__/
 *.pyc

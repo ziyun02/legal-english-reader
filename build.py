@@ -458,6 +458,7 @@ def build_bank(L):
         terms.append({"id": "t-" + slug(en_), "en": en_, "zh": zh, "alt": alt, "src": src, "lv": lv, "tags": tags, "note": tip, "w": tagw(tags)})
     auto = 0
     for n in sorted(paras):
+        if paras[n].get("dir") == "c2e": continue  # 汉译英段落的原文是中文，标注不收进英译汉术语
         for k_, t, g in MARK_RE.findall(paras[n]["en"]):
             if k_ not in "tl": continue
             k = t.lower()
@@ -469,10 +470,10 @@ def build_bank(L):
     tw = importlib.import_module(twp[0]) if twp else None
     for zh, en_, src in getattr(tw, "TERMS", []):
         e1 = en_.split(" / ")[0].strip(); k = e1.lower()
-        if k in seen: continue
+        if k in seen or k in B.SKIP_AUTO: continue
         seen.add(k); auto += 1
         terms.append({"id": "t-" + slug(e1), "en": e1, "zh": zh, "alt": [], "src": src, "lv": "e", "tags": "", "note": ("也作 " + en_) if " / " in en_ else "", "w": 1})
-    ids = [t["id"] for t in terms]; assert len(ids) == len(set(ids))
+    ids = [t["id"] for t in terms]; assert len(ids) == len(set(ids)), ("术语编号重复（写法只差大小写、标点的术语，把多余的写法列进 SKIP_AUTO）", sorted({(t["id"], t["en"]) for t in terms if ids.count(t["id"]) > 1}))
     trans = []
     for tid, ps, tags, teach in B.TRANS:
         if isinstance(ps, str):

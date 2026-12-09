@@ -71,6 +71,7 @@ LESSONS = [
          "file": "parts/l100-5.html", "paras": rng(76, 81), "content": "l100_5", "kind": "tw"},
          {"id": "l100-6", "title": "术语与复习", "sub": "核心术语解说 · 中美法律解释方法对照 · 易混词 · 答题表达", "status": "ready",
          "file": "parts/l100-6.html", "paras": [], "content": "l100_6", "kind": "review"},
-         {"id": "l100-7", "title": "课后作业", "sub": "术语 · 选择 · 简答 · 段落翻译", "status": "planned"},
+         {"id": "l100-7", "title": "课后作业", "sub": "术语 · 选择 · 简答 · 段落英译汉 · 句子汉译英", "range": "¶82–¶87", "status": "ready",
+         "file": "parts/l100-7.html", "paras": rng(82, 87), "content": "l100_7", "kind": "hw"},
      ]},
 ]
