@@ -139,7 +139,8 @@ def fragment(lesson, part, mod):
     <tbody>{rows}</tbody>
   </table></div>
 </section>'''
-    foot = f'<p class="foot">原文据{TB} {LN(lesson["no"])}《{lesson["en"]}》。讲解中的法条、判例信息供学习参考，引用前请核对原始出处。</p>'
+    srcl = lesson.get("source") or f'{TB} {LN(lesson["no"])}《{lesson["en"]}》'  # 原文不是课本时，在 course.py 这一课写 "source"
+    foot = f'<p class="foot">原文据{srcl}。讲解中的法条、判例信息供学习参考，引用前请核对原始出处。</p>'
     return f'<template class="toc">{"".join(toc)}</template>' + "".join(secs) + recap + foot
 
 LET = "ABCDE"
@@ -421,7 +422,8 @@ def tw_fragment(L, part, mod):
   <p class="intro">从导读、两篇翻译和写作素材中整理的 {len(mod.TERMS)} 组术语，对应考试的术语翻译题。点“收录”直接存入表达本，不需要等 AI 整理。</p></header>
   <div class="glos-wrap"><table class="glos tm-table"><thead><tr><th>中文</th><th>英文</th><th>出处</th><th></th></tr></thead><tbody>{rows}</tbody></table></div>
 </section>''')
-    foot = f'<p class="foot">翻译和写作题目据{TB} {LN(no)}《{L["en"]}》。参考译文、范文和讲解由讲义编写{TW["foot_tail"]}</p>'
+    foot_t = getattr(mod, "FOOT", None) or f'翻译和写作题目据{TB} {LN(no)}《{L["en"]}》。参考译文、范文和讲解由讲义编写{TW["foot_tail"]}'  # 自编题目时在内容文件里写 FOOT
+    foot = f'<p class="foot">{foot_t}</p>'
     return f'<template class="toc">{tochtml}</template>' + "".join(secs) + foot
 
 
