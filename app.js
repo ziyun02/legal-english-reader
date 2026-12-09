@@ -35,7 +35,7 @@
   var CO = CAT.course, EX = CO.exam, XN = EX.name, LBL = CO.labels;
   var QP = EX.qa.pts, TP = EX.trans.pts;   // 问答、段落翻译每题满分
   var QR = { points: Math.round(QP * 0.6 * 2) / 2, evidence: Math.round(QP * 0.2 * 2) / 2 }; QR.language = QP - QR.points - QR.evidence; // 问答评分：要点、课文依据、英文表达 3:1:1
-  function LN(no) { return Number(no) === 0 ? "临时精读" : CO.lessonLabel.replace("{no}", no); }
+  function LN(no) { if (Number(no) === 0) return "临时精读"; var L = lessonByNo(no); return CO.lessonLabel.replace("{no}", L && L.shown != null ? L.shown : no); } // shown：页面上显示的课号（示范课内部是 100，显示为 0）
   function allN() { var n = LESSONS.filter(function (L) { return !!L.bank; }).length; return n > 1 ? n + " 课" : "各课"; }
   var LESSONS = CAT.lessons, LMAP = {}, PMAP = {}, LORDER = {};
   LESSONS.forEach(function (L, i) {
@@ -373,7 +373,7 @@
       tDone += pr.done; tTotal += pr.total; readyParts += pr.ready; allParts += L.parts.length;
       var li = document.createElement("li");
       var pct = pr.total ? Math.round(pr.done / pr.total * 100) : 0;
-      li.innerHTML = "<a class=\"lesson-row\" href=\"#" + L.id + "\"><div class=\"l-no\"><small>" + esc(CO.lessonLabel.replace(/\s*\{no\}\s*/, " ").trim()) + "</small>" + L.no + "</div><div class=\"l-body\">" +
+      li.innerHTML = "<a class=\"lesson-row\" href=\"#" + L.id + "\"><div class=\"l-no\"><small>" + esc(CO.lessonLabel.replace(/\s*\{no\}\s*/, " ").trim()) + "</small>" + esc(L.shown != null ? L.shown : L.no) + "</div><div class=\"l-body\">" +
         "<div class=\"l-en\">" + esc(L.en) + "</div><div class=\"l-zh\">" + esc(L.zh) + "</div>" +
         "<div class=\"l-meta\"><span>" + L.parts.length + " 个部分 · 已上线 " + pr.ready + "</span>" +
         (pr.total ? "<span><span class=\"meter\"><i style=\"width:" + pct + "%\"></i></span> 已练 " + pr.done + " / " + pr.total + " 段</span>" : "<span class=\"chip-st plan\">" + esc(L.note || "制作中") + "</span>") +

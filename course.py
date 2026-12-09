@@ -53,9 +53,18 @@ COURSE = {
 # status：ready = 已做好；planned = 待制作（只显示标题）。
 # paras：这一部分用到的段落编号（每课内部从 1 开始连续编号，顺序见制作手册）。
 LESSONS = [
-    {"id": "l1", "no": 1, "en": "Statutory Interpretation", "zh": "制定法解释", "ctx": "美国联邦最高法院的制定法解释",
+    # 示范课：内部编号 100（不与使用者自己的课号冲突），页面上显示为 Lesson 0（shown）。
+    # 原文为美国联邦最高法院判决（公有领域），见 sources/L100.md；讲解、译文、题目均为讲义自编。
+    {"id": "l100", "no": 100, "shown": "0", "en": "Yates v. United States (2015)", "zh": "耶茨诉美国案：扔掉的鱼是不是“有形物品”",
+     "ctx": "美国联邦最高法院的制定法解释", "note": "示范课",
      "parts": [
-         {"id": "l1-1", "title": "判例精读", "sub": "Yates v. United States (2015)", "subEn": True, "range": "¶1–¶2", "status": "ready",
-          "file": "parts/l1-1.html", "paras": rng(1, 2), "content": "l1_1"},
+         {"id": "l100-1", "title": "正文（上）", "sub": "Ginsburg 大法官意见：引言、I 案情与审理经过", "range": "¶1–¶17", "status": "ready",
+          "file": "parts/l100-1.html", "paras": rng(1, 17), "content": "l100_1"},
+         {"id": "l100-2", "title": "正文（下）", "sub": "II 字面含义与语境、标题与位置、避免冗余、同类规则、宽大原则、结论", "status": "planned"},
+         {"id": "l100-3", "title": "判例精读", "sub": "Alito 协同意见与 Kagan 反对意见", "status": "planned"},
+         {"id": "l100-4", "title": "阅读与练习", "sub": "词汇 · 完形填空 · 阅读理解（选择、判断、简答）", "status": "planned"},
+         {"id": "l100-5", "title": "翻译与写作", "sub": "英译汉 · 汉译英（《刑法》官方英译）· 写作", "status": "planned"},
+         {"id": "l100-6", "title": "术语与复习", "sub": "解释规则精读 · 中美法律解释方法对照 · 易混词 · 答题表达", "status": "planned"},
+         {"id": "l100-7", "title": "课后作业", "sub": "术语 · 选择 · 简答 · 段落翻译", "status": "planned"},
      ]},
 ]

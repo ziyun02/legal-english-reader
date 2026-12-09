@@ -1,6 +1,9 @@
 out/
 dist/
-sources/
+# 自己的课本、作业、课件文字放在 sources/，不上传；只有示范课（第 0 课）的判决原文例外
+sources/*
+!sources/L100.md
+!sources/L100-yates.pdf
 node_modules/
 __pycache__/
 *.pyc

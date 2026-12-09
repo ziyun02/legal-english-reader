@@ -12,7 +12,9 @@ sys.path.insert(0, HERE)
 from course import COURSE, LESSONS  # 课程配置与目录：见 course.py
 LBL = COURSE["labels"]
 TB = COURSE["textbook"]
-def LN(no): return COURSE["lesson_label"].replace("{no}", str(no))
+def LN(no):
+    L = next((x for x in LESSONS if x["no"] == no), {})
+    return COURSE["lesson_label"].replace("{no}", str(L.get("shown", no)))  # shown：页面上显示的课号
 
 def pkey(lesson, n): return f"l{lesson}-p{n}"
 
