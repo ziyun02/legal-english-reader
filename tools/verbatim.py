@@ -6,6 +6,7 @@ import sys, os, re, importlib, difflib
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(HERE, "content")); sys.path.insert(0, HERE)
 no = int(sys.argv[1])
+SPACES = "--spaces" in sys.argv  # 另查空格与标点：python3 tools/verbatim.py 100 --spaces
 R = re.compile(r"\{[tlsgcx]\|([^|{}]+)\|[^{}]+\}")
 def norm(s): return re.sub(r"[\s\d]+", "", s.replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"').replace("—", "-").replace("–", "-"))
 src = open(os.path.join(HERE, "sources", f"L{no:02d}.md"), encoding="utf-8").read()
@@ -39,3 +40,24 @@ for f, n, t in paras:
         near = S[i:i + len(p) + 20] if i >= 0 else "（找不到开头）"
         print(f"{f} ¶{n}: 对不上\n  讲义: {piece}\n  课本: {near}\n")
 print(f"共检查 {len(paras)} 段，{bad} 处对不上")
+
+if SPACES:
+    # 上面的比对忽略空白，查不出“标点前多了空格”“省略号前少了空格”这类问题。这里按原样（只把连续空白并成一个空格）再找一遍，
+    # 列出每段与课本开始不一致的位置。页眉、页码、脚注把句子隔开，或者课本换行处把一个词拆成两半，也会列出来，这些可以忽略。
+    flat = re.sub(r"\s+", " ", src)
+    hits = 0
+    for f, n, t in paras:
+        t = re.sub(r"\s+", " ", t).strip(); i = 0
+        while i < len(t):
+            lo, hi = 0, len(t) - i
+            while lo < hi:
+                mid = (lo + hi + 1) // 2
+                if t[i:i + mid] in flat: lo = mid
+                else: hi = mid - 1
+            j = i + lo
+            if j >= len(t): break
+            hits += 1
+            print(f"{f} ¶{n}: …{t[max(0, j - 30):j]}⟦{t[j:j + 20]}⟧")
+            i = j + 1
+    print(f"空格与标点：{hits} 处与课本按原样不一致（页眉、脚注、换行处的可以忽略，其余请对照课本）")
+

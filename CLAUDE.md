@@ -30,10 +30,11 @@
 ```bash
 python3 build.py
 (cd out && nohup python3 -m http.server 8765 >/dev/null 2>&1 &)
-NODE_PATH=$(npm root -g) node tools/check.js 1        # 第 1 课各部分桌面与手机：报错、横向溢出
+NODE_PATH=$(npm root -g) node tools/check.js 100      # 示范课各部分桌面与手机：报错、横向溢出
 NODE_PATH=$(npm root -g) node tools/test_scratch.js   # 临时精读（out/，模拟 window.claude）
 NODE_PATH=$(npm root -g) node tools/test_ai.js        # AI 接口（dist/ 单文件，模拟 DeepSeek、Anthropic 服务器）
-python3 tools/verbatim.py 1                           # 逐字核对第 1 课原文与 sources/L01.md
+python3 tools/verbatim.py 100                         # 逐字核对第 100 课（示范课）原文与 sources/L100.md
+python3 tools/verbatim.py 100 --spaces                # 另查空格与标点（页眉、脚注、换行处的提示可忽略）
 ```
 
 新增存储集合时，同时加进 `exportJSON()`、`RSN`、`rsParse()`、`rsCount()`、`rsMerge()`、`rsPush()`，并补测试。
@@ -54,7 +55,7 @@ python3 tools/verbatim.py 1                           # 逐字核对第 1 课原
 | 1e | 测试 | 部分：新增 `tools/test_scratch.js`、`tools/test_ai.js`；原课程的其余测试（简答、翻译与写作、术语与复习、作业、题库、模拟测、恢复）未带进本仓库，阶段 2 有示范课后按示范课重写 |
 | 2 | 示范课：Yates v. United States (2015)，内部编号 100、页面显示 Lesson 0（`course.py` 的 `shown`）。原文 `sources/L100.md`（由 `sources/L100-yates.pdf` 用 pdftotext -layout 提取，行末断词已按原件处理） | 进行中 |
 | 2.1 | 正文（上）：Ginsburg 意见引言与第 I 部分，¶1–¶17，两节 | ✅ |
-| 2.2 | 正文（下）：第 II 部分 A–C 与结论 | 待做 |
+| 2.2 | 正文（下）：第 II 部分 A–C 与结论，¶18–¶46，五节；略去两段（A 的连续判例引注与 Atlantic Cleaners 引文、B 的第 73 章编排一段），讲解中概述 | ✅ |
 | 2.3 | 判例精读：Alito 协同意见、Kagan 反对意见选段 | 待做 |
 | 2.4 | 阅读与练习（题目自编） | 待做 |
 | 2.5 | 翻译与写作（汉译英用《刑法》第三百零七条及全国人大官方英译） | 待做 |

@@ -60,7 +60,8 @@ LESSONS = [
      "parts": [
          {"id": "l100-1", "title": "正文（上）", "sub": "Ginsburg 大法官意见：引言、I 案情与审理经过", "range": "¶1–¶17", "status": "ready",
           "file": "parts/l100-1.html", "paras": rng(1, 17), "content": "l100_1"},
-         {"id": "l100-2", "title": "正文（下）", "sub": "II 字面含义与语境、标题与位置、避免冗余、同类规则、宽大原则、结论", "status": "planned"},
+         {"id": "l100-2", "title": "正文（下）", "sub": "II 字面含义与语境 · 标题、位置与避免冗余 · 观其伴而知其义与同类规则 · 宽大原则与结论", "range": "¶18–¶46", "status": "ready",
+          "file": "parts/l100-2.html", "paras": rng(18, 46), "content": "l100_2"},
          {"id": "l100-3", "title": "判例精读", "sub": "Alito 协同意见与 Kagan 反对意见", "status": "planned"},
          {"id": "l100-4", "title": "阅读与练习", "sub": "词汇 · 完形填空 · 阅读理解（选择、判断、简答）", "status": "planned"},
          {"id": "l100-5", "title": "翻译与写作", "sub": "英译汉 · 汉译英（《刑法》官方英译）· 写作", "status": "planned"},
