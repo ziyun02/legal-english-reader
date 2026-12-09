@@ -526,17 +526,37 @@ def review_fragment(L, part, mod):
     E = lambda x: html.escape(x)
     RV = mod.RV
     has_bank = os.path.exists(os.path.join(HERE, "content", f"l{no}_bank.py"))
-    toc = [("一", LBL["lt"] + " 精读", f"{pid}-lt"), ("二", "术语表与闪卡", f"{pid}-gl"), ("三", RV["toc_cmp"], f"{pid}-cmp"),
+    lt_h = RV.get("lt_h", LBL["lt"] + " 精读")  # 术语解说一节的标题；没有课本原文、解说自编时可在 RV 里改
+    toc = [("一", lt_h, f"{pid}-lt"), ("二", "术语表与闪卡", f"{pid}-gl"), ("三", RV["toc_cmp"], f"{pid}-cmp"),
            ("四", "易混词与小测", f"{pid}-yh"), ("五", "问答答题表达", f"{pid}-ans"), ("六", "勘误汇总", f"{pid}-err")]
     toc_html = "".join(f'<li><a href="#" data-scroll="{a}"><span class="mono">{n}</span>{t}</a></li>' for n, t, a in toc)
     def head(kicker, title, intro):
         return f'<header class="part-h"><p class="kicker">{kicker}</p><h2>{title}</h2><p class="intro">{intro}</p></header>'
+    # 正文、判例各段的纯文本：术语解说的 ("q", 段号, 原句) 例证和易混词例句都要核对
+    textmap = {}
+    for p in L["parts"]:
+        if p.get("status") == "ready" and not p.get("kind"):
+            m2 = importlib.import_module(p["content"])
+            for s_ in m2.SECTIONS:
+                for x in s_["paras"]: textmap[x["n"]] = plain(x["en"])
+    for n, x in P.items(): textmap[n] = plain(x["en"])
     # 一
     lt = []
     for T in mod.LT_TERMS:
         body = ""
-        for kind, ref in T["blocks"]:
-            if kind == "t":
+        for j, blk in enumerate(T["blocks"], 1):
+            kind, ref = blk[0], blk[1]
+            if kind == "w":  # 讲义自编的解说（没有课本原文时用）
+                key = f"l{no}-lt{T['no']}w{j}"
+                lab = f'{RV.get("lt_label", LBL["lt"])} {T["no"]}'  # 提问、批注时告诉 AI 的出处
+                body += (f'<div class="lt-src lt-self" id="{key}" data-blk="{key}" data-label="{lab}"><span class="lt-lab">{RV.get("lt_self_label", "讲义解说")}</span>'
+                         f'<div class="lt-txt" data-hl="{key}" data-n="0" data-label="{lab}">' + "".join(f"<p>{en(x)}</p>" for x in (ref if isinstance(ref, (list, tuple)) else [ref])) + '</div></div>')
+            elif kind == "q":  # 本课正文、判例中的原句，作例证：("q", 段号, 原句片段)
+                frag = blk[2]
+                assert frag in textmap.get(ref, ""), (T["no"], ref, frag)
+                body += (f'<div class="lt-src lt-q"><span class="lt-lab">{RV.get("lt_quote_label", "原文例证")} <a class="pk-link" href="#" data-peek="{no}|{ref}" title="在旁边打开这一段">¶{ref}</a></span>'
+                         f'<p class="lt-txt en">… {E(frag)} …</p></div>')
+            elif kind == "t":
                 key = f"l{no}-{ref}"
                 body += (f'<div class="lt-src" id="{key}" data-blk="{key}" data-label="{LBL["lt"]} {T["no"]}"><span class="lt-lab">课本原文</span>'
                          f'<p class="lt-txt" data-hl="{key}" data-n="0" data-label="{LBL["lt"]} {T["no"]}">{E(mod.LT[ref])}</p></div>')
@@ -558,7 +578,7 @@ def review_fragment(L, part, mod):
         notes = "".join(note(k, b) for k, b in T["notes"])
         lt.append(f'<section class="lt-term" id="{pid}-lt{T["no"]}"><h3><span class="mono">{T["no"]}</span><span class="en">{T["en"]}</span><span class="lt-zh">{T["zh"]}</span></h3>'
                   f'{body}{ppt}<div class="lt-notes"><p class="lt-lab">讲解</p>{notes}</div></section>')
-    sec1 = (f'<section class="part" id="{pid}-lt">' + head(RV["lt_kicker"], LBL["lt"] + " 精读", RV["lt_intro"]) + "".join(lt) + "</section>")
+    sec1 = (f'<section class="part" id="{pid}-lt">' + head(RV["lt_kicker"], lt_h, RV["lt_intro"]) + "".join(lt) + "</section>")
     # 二
     sec2 = (f'<section class="part" id="{pid}-gl">' + head("二 · 全课术语", "术语表与闪卡", RV["gl_intro"]) +
             (f'<div class="gl-app" id="gl-app" data-gloss="{no}"><p class="load-msg">正在加载术语……</p></div></section>' if has_bank else
@@ -575,13 +595,6 @@ def review_fragment(L, part, mod):
         grid = '<div class="cmp-grid">' + "".join(cmp_card(c) for c in mod.CMP) + "</div>"
     sec3 = (f'<section class="part" id="{pid}-cmp">' + head(RV["cmp_kicker"], RV["cmp_h"], RV["cmp_intro"]) + f'{grid}</section>')
     # 四
-    textmap = {}
-    for p in L["parts"]:
-        if p.get("status") == "ready" and not p.get("kind"):
-            m2 = importlib.import_module(p["content"])
-            for s_ in m2.SECTIONS:
-                for x in s_["paras"]: textmap[x["n"]] = plain(x["en"])
-    for n, x in P.items(): textmap[n] = plain(x["en"])
     items, qn, sets = "", 0, {}
     for g in mod.CONFUSE:
         rows = "".join(f'<tr><th class="en">{w}</th><td>{en(d)}</td></tr>' for w, d in g["words"])
@@ -619,7 +632,7 @@ def review_fragment(L, part, mod):
     li = "".join(f'<li><a class="pk-link" href="#" data-peek="{no}|{n}" title="在旁边打开这一段">¶{n}</a><div>{en(b)}</div></li>' for n, b in errs)
     li += "".join(f'<li><a href="#" data-scroll="{a}">{lab}</a><div>{en(b)}</div></li>' for a, lab, b in own)
     sec6 = (f'<section class="part" id="{pid}-err">' + head("六 · 汇总", "勘误汇总",
-            f"前五部分和本部分讲解里标出的教材错误，共 {len(errs) + len(own)} 条，按段落排列。点 ¶ 编号可以在旁边打开原文。练习题里“题目存疑”的说明不在此列。") +
+            RV.get("err_intro", "前五部分和本部分讲解里标出的教材错误，共 {n} 条，按段落排列。点 ¶ 编号可以在旁边打开原文。练习题里“题目存疑”的说明不在此列。").format(n=len(errs) + len(own))) +
             f'<ol class="err-list">{li}</ol></section>')
     foot = f'<p class="foot">{RV["foot"]}</p>'
     return f'<template class="toc">{toc_html}</template>' + sec1 + sec2 + sec3 + sec4 + sec5 + sec6 + foot, sets
@@ -700,7 +713,10 @@ def main():
                     frag, sets = review_fragment(L, p, mod)
                     p["sets"] = sets
                     p["practice"] = p["paras"]
-                    p["blocks"] = [f"l{L['no']}-{k}" for k in importlib.import_module(f"l{L['no']}_lt").LT]
+                    if os.path.exists(os.path.join(HERE, "content", f"l{L['no']}_lt.py")):  # 有课本原文的术语解说
+                        p["blocks"] = [f"l{L['no']}-{k}" for k in importlib.import_module(f"l{L['no']}_lt").LT]
+                    else:  # 解说自编：("w", …) 块
+                        p["blocks"] = [f"l{L['no']}-lt{T['no']}w{j}" for T in mod.LT_TERMS for j, b in enumerate(T["blocks"], 1) if b[0] == "w"]
                 elif p.get("kind") == "practice":
                     got = [x["n"] for S in mod.SETS for x in S.get("paras", []) if "n" in x]
                     assert got == p["paras"], (p["id"], got)

@@ -887,3 +887,9 @@ details.steps[open] > summary::before { content: "－"; }
 .scr-cnt { margin-right: auto; color: var(--muted); font-size: 13px; }
 .scr-warn { color: var(--muted); font-size: 13px; }
 .ai-on .ai-off-only { display: none; }
+/* 术语解说：讲义自编的解说（"w" 块）与原文例证（"q" 块） */
+.lt-self .lt-txt p { margin: 0 0 .55em; }
+.lt-self .lt-txt p:last-child { margin-bottom: 0; }
+.lt-q { border-left-color: var(--ink-3, #8a94a6); background: transparent; }
+.lt-q .lt-txt.en { font-family: var(--f-en, serif); font-style: italic; text-align: left; }
+.lt-q .lt-lab .pk-link { letter-spacing: 0; margin-left: 4px; }

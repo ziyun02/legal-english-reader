@@ -35,6 +35,7 @@ NODE_PATH=$(npm root -g) node tools/test_scratch.js   # 临时精读（out/，�
 NODE_PATH=$(npm root -g) node tools/test_ai.js        # AI 接口（dist/ 单文件，模拟 DeepSeek、Anthropic 服务器）
 NODE_PATH=$(npm root -g) node tools/test_practice.js  # 阅读与练习（词汇、完形、阅读选择与简答批改、判断，模拟 window.claude）
 NODE_PATH=$(npm root -g) node tools/test_tw.js        # 翻译与写作（导读、分步翻译、收录、作文与汉译英批改提示词）
+NODE_PATH=$(npm root -g) node tools/test_review.js    # 术语与复习（自编术语解说、原文例证、对照表、易混词、勘误汇总）
 python3 tools/verbatim.py 100                         # 逐字核对第 100 课（示范课）原文与 sources/L100.md
 python3 tools/verbatim.py 100 --spaces                # 另查空格与标点（页眉、脚注、换行处的提示可忽略）
 ```
@@ -51,7 +52,7 @@ python3 tools/verbatim.py 100 --spaces                # 另查空格与标点（
 - **逐字核对的页眉处理**：`tools/verbatim.py` 只有在原文文件里写了 `<!-- verbatim: strip-page-headers -->` 时才去掉判决书页眉（示范课 `L100.md` 写了）。课本原文不要加这一行，核对时一行也不删。
 - **页脚**：阅读与练习的内容文件写了 `FOOT` 才用自定义页脚；不写时沿用“题目与阅读原文据课本……课后练习”，适合按课本练习做的课。
 - **完形填空**的短文不编 ¶，`verbatim.py` 不核对；课本的完形短文要人工对照。
-- `tools/test_practice.js`、`tools/test_tw.js` 按示范课写，删掉示范课后要改成使用者自己的课或不再运行。
+- `tools/test_practice.js`、`tools/test_tw.js`、`tools/test_review.js` 按示范课写，删掉示范课后要改成使用者自己的课或不再运行。
 - **页脚**还有两处：`course.py` 某课写了 `"source"`，精读部分页脚写“原文据……”这一出处；翻译与写作内容文件写了 `FOOT` 就用它，否则沿用“翻译和写作题目据课本……”。
 
 ## 三、进度
@@ -71,7 +72,7 @@ python3 tools/verbatim.py 100 --spaces                # 另查空格与标点（
 | 2.3 | 判例精读：页首“案件一览”“三份意见逐项对照”；Alito 协同意见全文（¶47–¶54）、Kagan 反对意见选段（¶55–¶69，引言与 I、II 六段、III 与结语），四节；略去的反驳段在讲解中概述。`tools/verbatim.py` 比对时去掉判决书页眉 | ✅ |
 | 2.4 | 阅读与练习（题目自编）：词汇两组各 10 题（句子取自 ¶1–¶69）、完形 15 空（Kagan 立法史一段，不编 ¶）、阅读一 ¶70–¶71（5 选择 + 2 简答）、阅读二 ¶72–¶75（10 判断），材料均为 Kagan 反对意见未选段落；内容文件可写 `FOOT` 改页脚；测试 `tools/test_practice.js` | ✅ |
 | 2.5 | 翻译与写作：导读“法律条文的层级与引注的翻译”（自编；我国层级名称据《立法法》第六十五条官方英译）；英译汉 ¶76–¶77（Kagan 驳标题、驳条文位置）；汉译英 ¶78–¶80（《刑法》第三百零七条，参考译文为全国人大官方英译，拘役作 short-term custody；中英文均附在 `sources/L100.md`）；写作 ¶81（自编题 + 加练）。`course.py` 每课可写 `source` 改正文页脚，翻译与写作内容文件可写 `FOOT`；测试 `tools/test_tw.js` | ✅ |
-| 2.6 | 术语与复习：术语解说为自编（生成器要支持没有课本原文的术语解说）；对照表“美国制定法解释方法与我国法律解释方法” | 待做 |
+| 2.6 | 术语与复习：术语解说 8 条（自编；生成器新增块类型 `("w", 文字)` 讲义解说、`("q", 段号, 原句)` 原文例证，没有 `l{N}_lt.py` 也能生成；`RV` 可写 `lt_h`、`lt_label`、`lt_self_label`、`lt_quote_label`、`err_intro`，不写时沿用课本课的说法）；对照表“美国制定法解释方法与我国法律解释方法”5 组 18 张；易混词 11 组 22 题；答题表达 5 组；不新增 ¶。测试 `tools/test_review.js`；另用原课程 Lesson 7 回归过课本原文的写法 | ✅ |
 | 2.7 | 课后作业（自编）、题库 | 待做 |
 | 3 | 给使用者的 AI 制作手册、提示词、资料准备指南 | 待做 |
 | 4 | 按手册从零做一课实测，改手册与代码 | 待做 |
