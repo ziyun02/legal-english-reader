@@ -33,6 +33,7 @@ python3 build.py
 NODE_PATH=$(npm root -g) node tools/check.js 100      # 示范课各部分桌面与手机：报错、横向溢出
 NODE_PATH=$(npm root -g) node tools/test_scratch.js   # 临时精读（out/，模拟 window.claude）
 NODE_PATH=$(npm root -g) node tools/test_ai.js        # AI 接口（dist/ 单文件，模拟 DeepSeek、Anthropic 服务器）
+NODE_PATH=$(npm root -g) node tools/test_practice.js  # 阅读与练习（词汇、完形、阅读选择与简答批改、判断，模拟 window.claude）
 python3 tools/verbatim.py 100                         # 逐字核对第 100 课（示范课）原文与 sources/L100.md
 python3 tools/verbatim.py 100 --spaces                # 另查空格与标点（页眉、脚注、换行处的提示可忽略）
 ```
@@ -58,7 +59,7 @@ python3 tools/verbatim.py 100 --spaces                # 另查空格与标点（
 | 2.1 | 正文（上）：Ginsburg 意见引言与第 I 部分，¶1–¶17，两节 | ✅ |
 | 2.2 | 正文（下）：第 II 部分 A–C 与结论，¶18–¶46，五节；略去两段（A 的连续判例引注与 Atlantic Cleaners 引文、B 的第 73 章编排一段），讲解中概述 | ✅ |
 | 2.3 | 判例精读：页首“案件一览”“三份意见逐项对照”；Alito 协同意见全文（¶47–¶54）、Kagan 反对意见选段（¶55–¶69，引言与 I、II 六段、III 与结语），四节；略去的反驳段在讲解中概述。`tools/verbatim.py` 比对时去掉判决书页眉 | ✅ |
-| 2.4 | 阅读与练习（题目自编） | 待做 |
+| 2.4 | 阅读与练习（题目自编）：词汇两组各 10 题（句子取自 ¶1–¶69）、完形 15 空（Kagan 立法史一段，不编 ¶）、阅读一 ¶70–¶71（5 选择 + 2 简答）、阅读二 ¶72–¶75（10 判断），材料均为 Kagan 反对意见未选段落；内容文件可写 `FOOT` 改页脚；测试 `tools/test_practice.js` | ✅ |
 | 2.5 | 翻译与写作（汉译英用《刑法》第三百零七条及全国人大官方英译） | 待做 |
 | 2.6 | 术语与复习：术语解说为自编（生成器要支持没有课本原文的术语解说）；对照表“美国制定法解释方法与我国法律解释方法” | 待做 |
 | 2.7 | 课后作业（自编）、题库 | 待做 |

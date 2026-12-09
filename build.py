@@ -292,7 +292,8 @@ def practice_fragment(L, part, mod):
     </aside>
   </div>
 </section>''')
-    foot = f'<p class="foot">题目与阅读原文据{TB} {LN(no)}《{L["en"]}》课后练习。答案与解析由讲义编写，存疑的题目已单独标出。</p>'
+    foot_t = getattr(mod, "FOOT", None) or f'题目与阅读原文据{TB} {LN(no)}《{L["en"]}》课后练习。答案与解析由讲义编写，存疑的题目已单独标出。'  # 自编题目时在内容文件里写 FOOT
+    foot = f'<p class="foot">{foot_t}</p>'
     return f'<template class="toc">{"".join(toc)}</template>' + "".join(secs) + foot, sets
 
 def tw_fragment(L, part, mod):

@@ -17,14 +17,15 @@ _HDR = re.compile(r"^[ \t]*(Cite as:.*|\d*[ \t]+[A-Z][A-Z.,'& ]+ v\. [A-Z][A-Z.,
 src = _HDR.sub("", src)
 S = norm(re.sub(r"[（(][^（）()]*[\u4e00-\u9fff][^（）()]*[）)]", "", src))  # 课本判例里夹注的中文释义不算原文
 S_RAW = norm(src)  # 中文原文（如汉译英）里本来就有的括号内容不能删，这里另存一份原样的
-paras = []
+paras, seen = [], set()
 for name in sorted(os.listdir(os.path.join(HERE, "content"))):
     m = re.match(rf"l{no}_(\d+)\.py$", name)
     if not m: continue
     mod = importlib.import_module(name[:-3])
     def walk(o):
         if isinstance(o, dict):
-            if "n" in o and isinstance(o.get("en"), str): paras.append((name, o["n"], R.sub(r"\1", o["en"])))
+            if "n" in o and isinstance(o.get("en"), str) and (name, o["n"]) not in seen:  # 同一段可能既在 R1 里又在 SETS 里，只查一次
+                seen.add((name, o["n"])); paras.append((name, o["n"], R.sub(r"\1", o["en"])))
             for v in o.values(): walk(v)
         elif isinstance(o, (list, tuple)):
             for v in o: walk(v)
