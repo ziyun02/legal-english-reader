@@ -33,6 +33,13 @@ for name in sorted(os.listdir(os.path.join(HERE, "content"))):
             for v in o: walk(v)
     for k in dir(mod):
         if k.isupper(): walk(getattr(mod, k))
+# 术语解说的课本原文（content/l{N}_lt.py 里的 LT、EN）也要逐字一致，一并核对（标签用块名，如 LT lt1a）
+_lt = os.path.join(HERE, "content", f"l{no}_lt.py")
+if os.path.exists(_lt):
+    ltm = importlib.import_module(f"l{no}_lt")
+    for d in ("LT", "EN"):
+        for k, v in (getattr(ltm, d, {}) or {}).items():
+            paras.append((f"l{no}_lt.py", f"{d} {k}", v["en"] if isinstance(v, dict) else v))
 bad = 0
 for f, n, t in paras:
     for piece in re.split(r"(?<=[.;:?!。；：])\s+", t):
@@ -44,7 +51,7 @@ for f, n, t in paras:
         bad += 1
         p = norm(piece); i = S.find(p[:20])
         near = S[i:i + len(p) + 20] if i >= 0 else "（找不到开头）"
-        print(f"{f} ¶{n}: 对不上\n  讲义: {piece}\n  课本: {near}\n")
+        print(f"{f} {n if isinstance(n, str) else '¶' + str(n)}: 对不上\n  讲义: {piece}\n  课本: {near}\n")
 print(f"共检查 {len(paras)} 段，{bad} 处对不上")
 
 if SPACES:
