@@ -1,0 +1,41 @@
+"""逐字核对：python3 tools/verbatim.py 11
+把第 N 课已写好的段落原文（去掉标注后）与 sources/L{NN}.md 课本文字比对，报告对不上的段落。
+比对时忽略空白、数字（脚注编号）和引号样式差异，句子被脚注隔开一处的不报；对不上时给出课本里最接近的片段，方便判断是自己抄错还是课本本身的问题。
+只有确认课本本身有误时，才写“勘误”；自己抄错的，改成和课本一致。"""
+import sys, os, re, importlib, difflib
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(HERE, "content")); sys.path.insert(0, HERE)
+no = int(sys.argv[1])
+R = re.compile(r"\{[tlsgcx]\|([^|{}]+)\|[^{}]+\}")
+def norm(s): return re.sub(r"[\s\d]+", "", s.replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"').replace("—", "-").replace("–", "-"))
+src = open(os.path.join(HERE, "sources", f"L{no:02d}.md"), encoding="utf-8").read()
+_hw = os.path.join(HERE, "sources", f"HW{no:02d}.md")  # 作业原题（如汉译英句子）不在课本里，也一并比对
+if os.path.exists(_hw): src += "\n" + open(_hw, encoding="utf-8").read()
+S = norm(re.sub(r"[（(][^（）()]*[\u4e00-\u9fff][^（）()]*[）)]", "", src))  # 课本判例里夹注的中文释义不算原文
+S_RAW = norm(src)  # 中文原文（如汉译英）里本来就有的括号内容不能删，这里另存一份原样的
+paras = []
+for name in sorted(os.listdir(os.path.join(HERE, "content"))):
+    m = re.match(rf"l{no}_(\d+)\.py$", name)
+    if not m: continue
+    mod = importlib.import_module(name[:-3])
+    def walk(o):
+        if isinstance(o, dict):
+            if "n" in o and isinstance(o.get("en"), str): paras.append((name, o["n"], R.sub(r"\1", o["en"])))
+            for v in o.values(): walk(v)
+        elif isinstance(o, (list, tuple)):
+            for v in o: walk(v)
+    for k in dir(mod):
+        if k.isupper(): walk(getattr(mod, k))
+bad = 0
+for f, n, t in paras:
+    for piece in re.split(r"(?<=[.;:?!。；：])\s+", t):
+        p = norm(piece)
+        if len(p) < 25 or p in S or p in S_RAW: continue
+        chunks = [p[i:i + 24] for i in range(0, len(p) - 12, 24)]
+        miss = [c for c in chunks if c not in S and c not in S_RAW]
+        if len(miss) <= 1 and len(chunks) > 2: continue  # 只差一处，多半是课本里脚注、页眉把句子隔开了
+        bad += 1
+        p = norm(piece); i = S.find(p[:20])
+        near = S[i:i + len(p) + 20] if i >= 0 else "（找不到开头）"
+        print(f"{f} ¶{n}: 对不上\n  讲义: {piece}\n  课本: {near}\n")
+print(f"共检查 {len(paras)} 段，{bad} 处对不上")

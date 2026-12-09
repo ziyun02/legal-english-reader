@@ -1,0 +1,179 @@
+<title>%%TITLE%%</title>
+<style>
+%%CSS%%
+</style>
+
+<div class="topbar">
+  <div class="wrap">
+    <nav class="crumbs" id="crumbs" aria-label="位置"><a class="brand" href="#home">%%TITLE%%</a></nav>
+    <div class="tb-right">
+      <span class="store" id="st-store">内容保存在本浏览器</span>
+      <span class="exports dl-only"><button type="button" class="linkbtn2" data-export="json">导出完整备份</button><button type="button" class="linkbtn2" data-export="md">导出收录本</button><span class="exp-msg" id="exp-msg"></span></span>
+      <button type="button" class="linkbtn2" id="open-restore">从备份恢复</button>
+      <button type="button" class="btn ghost sm" id="open-vocab-top">收录本 <span class="vcount"></span></button>
+    </div>
+  </div>
+</div>
+<div class="wrap">
+  <div class="syncbar" id="syncbar" role="status" hidden>
+    <span id="sync-msg"></span>
+    <span class="sync-acts"><button type="button" class="btn sm" id="sync-retry" hidden>重新连接</button><button type="button" class="btn sm ghost dl-only" data-export="json">导出备份</button></span>
+  </div>
+</div>
+
+<!-- home -->
+<section class="view" id="view-home">
+  <div class="wrap">
+    <header class="home-h">
+      <p class="eyebrow">%%TITLE_EN%%</p>
+      <h1>%%TITLE%%</h1>
+      <p>%%INTRO%%</p>
+    </header>
+    <div class="home-stats" id="home-stats"></div>
+    <ol class="lessons" id="lesson-list"></ol>
+    <section class="home-mock" id="home-mock"></section>
+  </div>
+</section>
+
+<!-- unit tests & mock exam -->
+<section class="view" id="view-test" hidden>
+  <header class="cover lesson-cover">
+    <div class="wrap" id="test-head"></div>
+  </header>
+  <main class="wrap" id="test-body"></main>
+</section>
+
+<!-- lesson -->
+<section class="view" id="view-lesson" hidden>
+  <header class="cover lesson-cover">
+    <div class="wrap" id="lesson-head"></div>
+  </header>
+  <div class="wrap">
+    <div class="lesson-acts" id="lesson-acts"></div>
+    <ol class="parts" id="part-list"></ol>
+  </div>
+</section>
+
+<!-- part -->
+<section class="view" id="view-part" hidden>
+  <header class="cover">
+    <div class="wrap" id="part-head"></div>
+  </header>
+  <div class="wrap guide">
+    <div>
+      <details id="howto">
+        <summary>使用方法</summary>
+        <ul>
+          <li>点击原文中的彩色词句，查看释义。</li>
+          <li>用鼠标拖选（手机上长按选择）原文、讲解或批改里任何不懂的内容，点弹出的“问 AI”求助，可以继续追问。有用的回答可以收录进单词本、表达本或语法本，三个本子全站共用，按讲义和文中出现顺序排列。</li>
+          <li>在“我的试译”里写译文，点“提交批改”。“批改与讲解”会按意群逐段对照原文点评，长句另附“拼句思路”。点某一格，原文中对应的英文会高亮。改完可以再交，每一版都会留着。</li>
+          <li>拖选原文或题目中的文字，点弹出的色块可以高亮：<mark class="hl c-y">黄色</mark>标重点或答题依据，<mark class="hl c-g">绿色</mark>标好的表达，<mark class="hl c-r">红色</mark>标没看懂的地方；点“批注”可以写下自己的想法。点已高亮的文字可以改颜色、写批注或删除。“我的批注”按文中顺序列出全部高亮，点一条就能跳回原处。</li>
+          <li>练习部分：词汇题选完立即判分；完形填空和阅读题做完整组后“交卷”，交卷后显示解析和原文依据。“考试模式”打开时，交卷前阅读原文不显示标注、讲解和译文，高亮和批注照常可用。做错的题会记入错题，可以“只看错题”复习。</li>
+          <li>工具栏的颜色标签可以单独关闭某一类标注，方便专门复习一类内容。</li>
+          <li>段落编号 ¶ 为本讲义编号，原文中个别过长的段落已拆分。</li>
+        </ul>
+      </details>
+      <p class="empty" id="ai-note" hidden>批改和提问功能需要先点右上角“AI 设置”，填入 API key。</p>
+    </div>
+    <div class="toc-col">
+      <h3>本部分目录</h3>
+      <ul class="toc" id="part-toc"></ul>
+    </div>
+  </div>
+  <nav class="bar" aria-label="标注与显示">
+    <div class="wrap">
+      <div class="legend">%%LEGEND%%</div>
+      <div class="actions">
+        <button type="button" class="btn ghost" id="toggle-exam" hidden>考试模式：开</button>
+        <button type="button" class="btn ghost" id="open-marks">我的批注</button>
+        <button type="button" class="btn ghost" id="open-vocab">收录本 <span class="vcount"></span></button>
+        <button type="button" class="btn" id="toggle-tr">展开全部译文</button>
+        <button type="button" class="btn ghost" id="toggle-notes">隐藏讲解</button>
+      </div>
+    </div>
+  </nav>
+  <main class="wrap">
+    <div class="progress" id="progress" aria-live="polite">
+      <span>已练<b id="st-done">0</b>/ <span id="st-total"></span> 段</span>
+      <span>平均得分<b id="st-avg">—</b></span>
+      <span>最常见的问题：<span id="st-prob">还没有批改记录</span></span>
+    </div>
+    <div id="part-body"><p class="load-msg">正在加载……</p></div>
+  </main>
+</section>
+
+<div id="pop" role="tooltip" hidden></div>
+<div id="selask" hidden>
+  <span class="hlset" id="sel-hl" hidden><button type="button" class="hlc c-y" data-c="y" title="黄色：重点 / 答题依据" aria-label="黄色高亮：重点或答题依据"></button><button type="button" class="hlc c-g" data-c="g" title="绿色：好的表达" aria-label="绿色高亮：好的表达"></button><button type="button" class="hlc c-r" data-c="r" title="红色：没看懂" aria-label="红色高亮：没看懂"></button><button type="button" id="sel-note">批注</button></span>
+  <button type="button" id="sel-quote" hidden>引用到当前对话</button>
+  <button type="button" id="sel-new">问 AI</button>
+</div>
+
+<div id="hlmenu" hidden role="dialog" aria-label="我的高亮">
+  <div class="hl-row">
+    <button type="button" class="hlc c-y" data-c="y" title="重点 / 答题依据" aria-label="改成黄色"></button>
+    <button type="button" class="hlc c-g" data-c="g" title="好的表达" aria-label="改成绿色"></button>
+    <button type="button" class="hlc c-r" data-c="r" title="没看懂" aria-label="改成红色"></button>
+    <button type="button" class="hl-act" id="hl-notebtn">写批注</button>
+    <button type="button" class="hl-act del" id="hl-del">删除</button>
+  </div>
+  <p class="hl-text" id="hl-text" hidden></p>
+  <div class="hl-notebox" id="hl-notebox" hidden>
+    <textarea id="hl-ta" rows="3" placeholder="写下你的批注，比如这句为什么重要、哪里没看懂…"></textarea>
+    <div class="hl-row"><button type="button" class="btn sm" id="hl-save">保存</button><button type="button" class="btn sm ghost" id="hl-cancel">取消</button></div>
+  </div>
+</div>
+<div id="qpop" class="qpop" hidden role="dialog" aria-label="选择答案"></div>
+<aside class="peek" id="peek" hidden aria-label="相关正文">
+  <div class="pk-head"><span id="pk-title">相关正文</span><button type="button" class="xbtn" id="pk-close" aria-label="关闭">×</button></div>
+  <div class="pk-body" id="pk-body"></div>
+</aside>
+
+<aside class="drawer" id="drawer" hidden aria-label="问 AI 与收录本">
+  <div class="dr-head">
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tabbtn-ask" aria-selected="true" data-tab="ask">提问</button>
+      <button type="button" role="tab" id="tabbtn-word" aria-selected="false" data-tab="word">单词本 <span id="cnt-word"></span></button>
+      <button type="button" role="tab" id="tabbtn-expr" aria-selected="false" data-tab="expr">表达本 <span id="cnt-expr"></span></button>
+      <button type="button" role="tab" id="tabbtn-gram" aria-selected="false" data-tab="gram">语法本 <span id="cnt-gram"></span></button>
+      <button type="button" role="tab" id="tabbtn-marks" aria-selected="false" data-tab="marks">批注 <span id="cnt-marks"></span></button>
+    </div>
+    <button type="button" class="xbtn" id="dr-close" aria-label="关闭">×</button>
+  </div>
+  <div class="bookfilter" id="bookfilter" hidden></div>
+  <div class="dr-body" id="tab-ask">
+    <div class="ctx" id="ctx"></div>
+    <div class="quick" id="quick"></div>
+    <div class="thread" id="thread"></div>
+  </div>
+  <div class="dr-body" id="tab-word" hidden><div id="list-word"></div></div>
+  <div class="dr-body" id="tab-expr" hidden><div id="list-expr"></div></div>
+  <div class="dr-body" id="tab-gram" hidden><div id="list-gram"></div></div>
+  <div class="dr-body" id="tab-marks" hidden><div class="hlfilter" id="hlfilter"></div><div id="list-marks"></div></div>
+  <form class="dr-foot" id="askform">
+    <textarea id="askbox" rows="2" placeholder="输入你的问题，Enter 发送，Shift+Enter 换行"></textarea>
+    <button type="submit" class="btn" id="asksend">发送</button>
+    <button type="button" class="btn ghost" id="askstop" hidden>停止</button>
+  </form>
+</aside>
+
+<aside class="drawer rs-drawer" id="restore" hidden aria-label="从备份恢复">
+  <div class="dr-head"><strong class="rs-title">从备份恢复</strong><button type="button" class="xbtn" id="rs-close" aria-label="关闭">×</button></div>
+  <div class="dr-body">
+    <p class="rs-note">选择以前用“导出完整备份”得到的 <code>.json</code> 文件。恢复只会<b>补充</b>：备份里有、这里没有的内容补进来；两边都有的，保留较新的一份，试译的历史版本两边都保留。现在的任何记录都不会被删除或覆盖。</p>
+    <p class="rs-pick"><label class="btn sm"><input type="file" id="rs-file" accept=".json,application/json" hidden>选择备份文件</label> <span class="muted" id="rs-fname"></span></p>
+    <details class="rs-paste"><summary>选不了文件？改为粘贴</summary>
+      <p class="muted">用记事本打开备份文件，全选、复制，粘贴到下面，再点“读取”。</p>
+      <textarea id="rs-ta" rows="5" placeholder="{ &quot;app&quot;: &quot;%%TITLE%%&quot;, … }"></textarea>
+      <button type="button" class="btn sm ghost" id="rs-read">读取</button>
+    </details>
+    <div id="rs-preview"></div>
+    <div class="rs-acts" id="rs-acts" hidden><button type="button" class="btn" id="rs-go">确认恢复</button><button type="button" class="btn ghost" id="rs-cancel">取消</button></div>
+    <p class="rs-msg" id="rs-msg" role="status"></p>
+  </div>
+</aside>
+
+<script type="application/json" id="catalog">%%CATALOG%%</script>
+<script>
+%%JS%%
+</script>
