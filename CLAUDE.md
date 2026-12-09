@@ -52,6 +52,7 @@ python3 tools/verbatim.py 100 --spaces                # 另查空格与标点（
 | 1b | 前端去掉写死的课程信息（提示词、考试题型与分值、标签、存储前缀）；“Claude”改称“AI”；去掉外部字体 | ✅ |
 | 1c | AI 设置加 Anthropic（Claude） | ✅（模拟服务器测过，未用真实 key 测过） |
 | 1d | 临时精读：首页入口、`#scratch`，粘贴英文 → AI 返回标注片段、译文、讲解；标注只落在原文逐字出现、互不重叠的片段上；段落键 `l0-p{n}`，试译、批改、提问、高亮、收录与正文共用；存储键 `scratch`，已加进备份与恢复 | ✅ |
+| 1f | 没填 API key 时选中文字仍显示“问 AI”，点了由 `need-ai` 事件让 shim 打开 AI 设置；shim 在没有设置时沿用较早网页版的 `legal-web-ai`（只读） | ✅ |
 | 1e | 测试 | 部分：新增 `tools/test_scratch.js`、`tools/test_ai.js`；原课程的其余测试（简答、翻译与写作、术语与复习、作业、题库、模拟测、恢复）未带进本仓库，阶段 2 有示范课后按示范课重写 |
 | 2 | 示范课：Yates v. United States (2015)，内部编号 100、页面显示 Lesson 0（`course.py` 的 `shown`）。原文 `sources/L100.md`（由 `sources/L100-yates.pdf` 用 pdftotext -layout 提取，行末断词已按原件处理） | 进行中 |
 | 2.1 | 正文（上）：Ginsburg 意见引言与第 I 部分，¶1–¶17，两节 | ✅ |

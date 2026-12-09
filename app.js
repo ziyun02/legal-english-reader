@@ -1195,8 +1195,8 @@
   });
 
   /* ---------- selection → ask ---------- */
-  var selBox = $("selask"), selInfo = null, hlSel = null, selTimer;
-  function hideSel() { selBox.hidden = true; selInfo = null; hlSel = null; }
+  var selBox = $("selask"), selInfo = null, hlSel = null, selNeedAI = false, selTimer;
+  function hideSel() { selBox.hidden = true; selInfo = null; hlSel = null; selNeedAI = false; }
   function srcOf(el) {
     if (el.closest(".qx, .cz-x, .qpop-x")) return "解析";
     if (el.closest(".orig")) return "原文";
@@ -1221,7 +1221,7 @@
     var r = s.getRangeAt(0), node = r.commonAncestorContainer;
     var el = node.nodeType === 1 ? node : node.parentElement;
     if (!el || !text || el.closest("textarea, #drawer, summary, #hlmenu, #peek, #qpop:not(.qpop-x), .opt, button")) return hideSel();
-    hlSel = null; selInfo = null;
+    hlSel = null; selInfo = null; selNeedAI = false;
     var box = el.closest("[data-hl]");
     if (box && text.length <= 2000) {
       try {
@@ -1238,11 +1238,15 @@
         if (c.src === "原文" && PARAS[k]) { try { var pre = document.createRange(); pre.setStart(PARAS[k].orig, 0); pre.setEnd(r.startContainer, r.startOffset); pos = pre.toString().replace(/\s+/g, " ").length; } catch (e) { pos = posOf(k, text); } }
         selInfo = baseFor(k, text, c.src, pos, c.src === "原文" || c.src === "题目" ? "" : ctxOf(el));
       }
+    } else if (!AI.sample && text.length <= 800 && !testLocked()) {
+      // 还没有接上 AI（没填 API key）：照样显示“问 AI”，点了提示先去填 key，免得用户不知道这里能提问
+      var c2 = ctxBlock(el);
+      selNeedAI = !!(c2 && c2.src && PARAS[c2.k]);
     }
-    if (!hlSel && !selInfo) return hideSel();
+    if (!hlSel && !selInfo && !selNeedAI) return hideSel();
     $("sel-hl").hidden = !hlSel;
     $("sel-quote").hidden = !selInfo || drawer.hidden || !T.base;
-    $("sel-new").hidden = !selInfo;
+    $("sel-new").hidden = !selInfo && !selNeedAI;
     $("sel-new").textContent = $("sel-quote").hidden ? "问 AI" : "新问题";
     selBox.hidden = false;
     var rect = r.getBoundingClientRect();
@@ -1253,7 +1257,16 @@
   function queueSel(ms) { clearTimeout(selTimer); selTimer = setTimeout(placeSel, ms); }
   document.addEventListener("selectionchange", function () { queueSel(250); });
   selBox.addEventListener("mousedown", function (e) { e.preventDefault(); });
-  $("sel-new").addEventListener("click", function () { if (!selInfo) return; var i = selInfo; try { window.getSelection().removeAllRanges(); } catch (e) {} openAsk(i); });
+  $("sel-new").addEventListener("click", function () {
+    if (!selInfo && selNeedAI) {
+      // 页面外层（单文件版的 web/shim.js）收到 need-ai 会打开“AI 设置”；没有人处理时，在按钮上直接提示
+      var ev = new CustomEvent("need-ai", { cancelable: true, detail: { why: "提问和收录要用 AI，请先填入 API key。" } });
+      window.dispatchEvent(ev);
+      if (ev.defaultPrevented) { try { window.getSelection().removeAllRanges(); } catch (e) {} hideSel(); }
+      else { var b = $("sel-new"); b.textContent = "提问要先接上 AI"; setTimeout(function () { b.textContent = "问 AI"; }, 2500); }
+      return;
+    }
+    if (!selInfo) return; var i = selInfo; try { window.getSelection().removeAllRanges(); } catch (e) {} openAsk(i); });
   $("sel-quote").addEventListener("click", function () { if (!selInfo) return; var i = selInfo; try { window.getSelection().removeAllRanges(); } catch (e) {} hideSel(); quoteInto(i); });
   selBox.querySelectorAll("[data-c]").forEach(function (b) { b.addEventListener("click", function () { if (!hlSel) return; var h = hlSel; try { window.getSelection().removeAllRanges(); } catch (e) {} hideSel(); addMark(h, b.dataset.c, false); }); });
   $("sel-note").addEventListener("click", function () { if (!hlSel) return; var h = hlSel; try { window.getSelection().removeAllRanges(); } catch (e) {} hideSel(); addMark(h, "y", true); });

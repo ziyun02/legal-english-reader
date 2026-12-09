@@ -71,6 +71,39 @@ async function run(b, provider, routeUrl, reply, check) {
     ok(/余额不足/.test(await pg.textContent('#scr-msg')), '余额不足时提示充值');
   });
 
+  console.log('没填 key 时选中文字');
+  {
+    const ctx = await b.newContext({ viewport: { width: 1360, height: 900 } }); const pg = await ctx.newPage();
+    const errs = []; pg.on('pageerror', e => errs.push(String(e)));
+    await pg.goto(FILE + '#l100-1'); await pg.waitForTimeout(1000);
+    const pick = async (sel) => { await pg.evaluate((sel) => { const el = document.querySelector(sel); el.scrollIntoView({ block: 'center' });
+      const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode()) && n.data.trim().length < 20) {}
+      const r = document.createRange(); r.setStart(n, 2); r.setEnd(n, 14); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }, sel); await pg.waitForTimeout(500); };
+    await pick('#l100-p2 .orig');
+    ok(await pg.isVisible('#sel-new') && await pg.isVisible('#sel-hl'), '选中原文：高亮色块和“问 AI”都显示');
+    await pick('#l100-p2 .notes .note p');
+    ok(await pg.isVisible('#sel-new'), '选中讲解：显示“问 AI”');
+    await pg.click('#sel-new'); await pg.waitForTimeout(300);
+    ok(await pg.isVisible('#aiset') && /API key/.test(await pg.textContent('#as-msg')), '点“问 AI”打开 AI 设置并提示先填 key');
+    ok(errs.length === 0, '页面没有报错' + (errs.length ? '：' + errs.join(' / ') : ''));
+    await ctx.close();
+  }
+
+  console.log('沿用较早网页版的设置');
+  {
+    const ctx = await b.newContext(); const pg = await ctx.newPage();
+    await pg.goto(FILE);
+    await pg.evaluate(() => { localStorage.removeItem('legal-english-reader-ai'); localStorage.setItem('legal-web-ai', JSON.stringify({ provider: 'deepseek', keys: { deepseek: 'sk-old' }, models: {}, bases: {} })); });
+    await pg.reload(); await pg.waitForTimeout(800);
+    const st = await pg.evaluate(() => ({ on: document.documentElement.classList.contains('ai-on'), cfg: JSON.parse(localStorage.getItem('legal-english-reader-ai') || 'null'), old: localStorage.getItem('legal-web-ai') }));
+    ok(st.on && st.cfg && st.cfg.keys.deepseek === 'sk-old', '旧设置被沿用，批改与提问已开启');
+    ok(!!st.old, '旧设置原样保留');
+    await pg.evaluate(() => localStorage.setItem('legal-english-reader-ai', JSON.stringify({ provider: 'kimi', keys: { kimi: 'sk-new' }, models: {}, bases: {} })));
+    await pg.reload(); await pg.waitForTimeout(500);
+    ok(await pg.evaluate(() => JSON.parse(localStorage.getItem('legal-english-reader-ai')).provider) === 'kimi', '已有新设置时不被旧设置覆盖');
+    await ctx.close();
+  }
+
   await b.close();
   console.log(fails ? `\n${fails} 项失败` : '\n全部通过');
   process.exit(fails ? 1 : 0);

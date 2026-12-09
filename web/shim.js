@@ -25,6 +25,8 @@
   function loadCfg() {
     var c = null;
     try { c = JSON.parse(localStorage.getItem(CFG_KEY) || "null"); } catch (e) {}
+    // 这台电脑上用过较早的网页版（设置存在 legal-web-ai）而这里还没有设置时，沿用那份设置（只读，不改动旧设置）
+    if (!c) { try { var old = JSON.parse(localStorage.getItem("legal-web-ai") || "null"); if (old && typeof old === "object" && old.keys) { c = { provider: old.provider, keys: old.keys, models: old.models || {}, bases: old.bases || {} }; localStorage.setItem(CFG_KEY, JSON.stringify(c)); } } catch (e) {} }
     if (!c || typeof c !== "object") c = {};
     if (!c.keys) c.keys = {};
     if (!c.models) c.models = {};
@@ -304,6 +306,7 @@
   }
   function msg(t, cls) { var m = $("as-msg"); m.textContent = t; m.className = "rs-msg" + (cls ? " " + cls : ""); }
   function dot() { var d = document.querySelector("#open-aiset .ai-dot"); if (d) { d.className = "ai-dot" + (curKey() ? " on" : ""); d.title = curKey() ? "已设置 " + P().name : "还没有设置"; } }
+  window.addEventListener("need-ai", function (e) { e.preventDefault(); openPanel(); msg((e.detail && e.detail.why) || "这项功能要用 AI，请先填入 API key。", "bad"); });
   function openPanel() { var dr = $("drawer"); if (dr && !dr.hidden) { var x = $("dr-close"); if (x) x.click(); } var rs = $("restore"); if (rs) rs.hidden = true; fill(CFG.provider); msg(""); $("aiset").hidden = false; }
   function testConn() {
     collect(); dot();
