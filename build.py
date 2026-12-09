@@ -672,6 +672,9 @@ def hw_fragment(L, part, mod):
     return f'<template class="toc">{toc_html}</template>' + body + foot, sets
 
 def main():
+    nos = [L["no"] for L in LESSONS]
+    assert 0 not in nos, "课号 0 留给“临时精读”（段落键 l0-p…），请给这一课换个课号；页面上要显示 0 可以写 \"shown\": \"0\""
+    assert len(nos) == len(set(nos)), f"课号重复：{nos}"
     out = os.path.join(HERE, "out"); os.makedirs(os.path.join(out, "parts"), exist_ok=True)
     for L in LESSONS:
         for p in L["parts"]:

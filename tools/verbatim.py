@@ -12,9 +12,11 @@ def norm(s): return re.sub(r"[\s\d]+", "", s.replace("’", "'").replace("‘", 
 src = open(os.path.join(HERE, "sources", f"L{no:02d}.md"), encoding="utf-8").read()
 _hw = os.path.join(HERE, "sources", f"HW{no:02d}.md")  # 作业原题（如汉译英句子）不在课本里，也一并比对
 if os.path.exists(_hw): src += "\n" + open(_hw, encoding="utf-8").read()
-# 判决书页眉（pdftotext -layout 提取时夹在句子中间）不算原文：Cite as …、页码 + 案名、Opinion of …、… J., concurring / dissenting
+# 判决书页眉（pdftotext -layout 提取时夹在句子中间）不算原文：Cite as …、页码 + 案名、Opinion of …、… J., concurring / dissenting。
+# 只在原文文件里写了 <!-- verbatim: strip-page-headers --> 时才去掉（示范课 L100.md 写了）；课本原文不写，一行也不删，
+# 以免课本里单独成行的案名标题（如 “MARBURY v. MADISON”）、“Opinion of the Court” 之类被当成页眉。
 _HDR = re.compile(r"^[ \t]*(Cite as:.*|\d*[ \t]+[A-Z][A-Z.,'& ]+ v\. [A-Z][A-Z.,'& ]+[ \t]*\d*|Opinion of .*|[A-Z][A-Z.]+, (C\. )?J\., (concurring|dissenting).*)[ \t]*$", re.M)
-src = _HDR.sub("", src)
+if "<!-- verbatim: strip-page-headers -->" in src: src = _HDR.sub("", src)
 S = norm(re.sub(r"[（(][^（）()]*[\u4e00-\u9fff][^（）()]*[）)]", "", src))  # 课本判例里夹注的中文释义不算原文
 S_RAW = norm(src)  # 中文原文（如汉译英）里本来就有的括号内容不能删，这里另存一份原样的
 paras, seen = [], set()
@@ -24,8 +26,8 @@ for name in sorted(os.listdir(os.path.join(HERE, "content"))):
     mod = importlib.import_module(name[:-3])
     def walk(o):
         if isinstance(o, dict):
-            if "n" in o and isinstance(o.get("en"), str) and (name, o["n"]) not in seen:  # 同一段可能既在 R1 里又在 SETS 里，只查一次
-                seen.add((name, o["n"])); paras.append((name, o["n"], R.sub(r"\1", o["en"])))
+            if "n" in o and isinstance(o.get("en"), str) and (name, o["n"], o["en"]) not in seen:  # 同一段（同号同文）既在 R1 里又在 SETS 里时只查一次；同号不同文的照样都查
+                seen.add((name, o["n"], o["en"])); paras.append((name, o["n"], R.sub(r"\1", o["en"])))
             for v in o.values(): walk(v)
         elif isinstance(o, (list, tuple)):
             for v in o: walk(v)
