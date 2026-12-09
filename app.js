@@ -33,6 +33,7 @@
   /* ---------- catalog ---------- */
   var CAT = JSON.parse($("catalog").textContent);
   var CO = CAT.course, EX = CO.exam, XN = EX.name, LBL = CO.labels;
+  if (CO.labels && CO.labels.err) LABEL.x = CO.labels.err; // 勘误标注的名称（course.py 的 labels.err）
   var QP = EX.qa.pts, TP = EX.trans.pts;   // 问答、段落翻译每题满分
   var QR = { points: Math.round(QP * 0.6 * 2) / 2, evidence: Math.round(QP * 0.2 * 2) / 2 }; QR.language = QP - QR.points - QR.evidence; // 问答评分：要点、课文依据、英文表达 3:1:1
   function LN(no) { if (Number(no) === 0) return "临时精读"; var L = lessonByNo(no); return CO.lessonLabel.replace("{no}", L && L.shown != null ? L.shown : no); } // shown：页面上显示的课号（示范课内部是 100，显示为 0）
@@ -60,6 +61,7 @@
     return null;
   }
   function guideTitle() { var h = document.querySelector("#part-body .gd-sec h2"); return h ? h.textContent.trim() : "导读"; }
+  function bookOf(no) { var L = lessonByNo(no); return (L && L.book) || CO.textbook; } // 提示词里“正在学习……”：每课可在 course.py 写 book，没写就用全站的 textbook
   function lessonCtx(no) { if (Number(no) === 0) return "学生自选的课外英文材料（不是" + CO.textbook + "课文）"; var L = lessonByNo(no) || LESSONS[0]; return "" + LN(L.no) + "《" + L.en + "》（" + L.ctx + "）"; }
 
   /* ---------- state ---------- */
@@ -769,17 +771,17 @@
   function topicTitle() { var sel = $("w-topic"); if (!sel) return ""; var o = sel.querySelector('option[value="' + ESSAY_TOPIC + '"]') || sel.options[0]; return o ? o.textContent : ""; }
   function gradePromptC2E(p, text) {
     return [
-      "你是一位耐心、以鼓励为主的" + CO.subject + "导师。学生是" + CO.student + "，正在学习" + CO.textbook + " " + lessonCtx(p.lesson) + " 的汉译英练习，目的是学习。请批改学生把下面这段中文译成英文的译文。",
+      "你是一位耐心、以鼓励为主的" + CO.subject + "导师。学生是" + CO.student + "，正在学习" + bookOf(p.lesson) + " " + lessonCtx(p.lesson) + " 的汉译英练习，目的是学习。请批改学生把下面这段中文译成英文的译文。",
       "",
       "【中文原文 ¶" + p.n + "】", p.en, "",
       "【英文参考译文（仅供你参照，学生译法不同但正确的同样肯定）】", p.zh, "",
-      "【讲义标注的要点（含教材中文原文的问题说明）】", p.points, "",
+      "【讲义标注的要点（含中文原文的问题说明）】", p.points, "",
       "【本段关键词的参考译法（学生已先做过关键词练习）】", Array.prototype.map.call(p.el.querySelectorAll(".kw"), function (b) { return b.querySelector(".kw-zh").textContent + " = " + str(b.dataset.ans).split("|")[0]; }).join("；") || "（无）", "",
       "【学生的英译】", text, "",
       "批改要求：",
       "1. 以讲解和鼓励为主，语气友好。summary 先真诚肯定，再点出最值得改进的一两处；顺带说明上面这些关键词在译文中是否用对、用上了。",
       "2. 三个评分维度：understanding 准确（原文意思是否准确传达、有无漏译多译）；style 规范（用词是否符合" + CO.subject + "习惯，术语是否准确规范，术语问题算在这一项）；structure 语法（语法、时态、主谓一致、冠词、句子结构是否正确）。score 是综合分，意思基本准确、没有严重语法错误时应在 7 分以上。",
-      "3. 教材中文原文本身有表述不清或错字的地方，学生按合理理解来译的，不扣分。",
+      "3. 中文原文本身有表述不清或错字的地方，学生按合理理解来译的，不扣分。",
       "4. segments：按中文原文顺序切成意群（一个短句或分句），覆盖整段、不遗漏不重叠。en 字段必须逐字摘自中文原文（虽然字段名叫 en，这里放中文）。yours 填学生对应的英文，没译出就填空字符串。ok 表示这一意群基本译对。ok 为 false 时，better 给出建议英文译法，type 只能取：准确、漏译、规范、语法、术语 之一；ok 为 true 时 better 可留空，type 为空字符串。note 是讲解，说明好在哪或问题原因，联系" + CO.subject + "的表达习惯。每条 note 不超过 80 字。",
       "5. assembly：只针对中英结构差别大的句子（中文流水句、无主句、长定语等），最多 2 句，短句段落给空数组。每句写：sentence 中文原句；chunks 拆成的中文意群（zh）和各自的英文译法（en）；order 英文主干怎么搭：选谁作主语、用哪个谓语、哪些意群转成从句、非谓语或介词短语，以及为什么；glue 需要补充的连接词、关系词，或做的词性转换（如动词转名词）；result 拼成的完整英文句子；compare 对比学生是怎么组织的，好在哪、差在哪。",
       "6. revised 是在学生英译基础上的修改稿，尽量保留学生自己的措辞，只改有问题的地方。",
@@ -790,7 +792,7 @@
   }
   function gradePromptEssay(p, text) {
     return [
-      "你是一位耐心、以鼓励为主的" + CO.subject + "写作导师。学生是" + CO.student + "，正在学习" + CO.textbook + " " + lessonCtx(p.lesson) + "，这是课后写作练习，目的是学习和备考。请批改学生的英文作文。",
+      "你是一位耐心、以鼓励为主的" + CO.subject + "写作导师。学生是" + CO.student + "，正在学习" + bookOf(p.lesson) + " " + lessonCtx(p.lesson) + "，这是课后写作练习，目的是学习和备考。请批改学生的英文作文。",
       "",
       "【写作题目】" + topicTitle(), p.en, "建议篇幅 " + ((CUR.part && CUR.part.words) || "300–400 词") + "。学生本次作文约 " + wordCount(text) + " 词。", "",
       "【学生的作文】", text, "",
@@ -811,7 +813,7 @@
     if (p.dir === "c2e") return gradePromptC2E(p, text);
     if (p.dir === "essay") return gradePromptEssay(p, text);
     return [
-      "你是一位耐心、以鼓励为主的" + CO.subject + "导师。学生是" + CO.student + "，正在第一遍精读" + CO.textbook + " " + lessonCtx(p.lesson) + "，目的是学习，不是应考。学生翻译时会对照讲义里给出的术语译法。请批改学生对下面这段英文的中文试译。",
+      "你是一位耐心、以鼓励为主的" + CO.subject + "导师。学生是" + CO.student + "，正在第一遍精读" + bookOf(p.lesson) + " " + lessonCtx(p.lesson) + "，目的是学习，不是应考。学生翻译时会对照讲义里给出的术语译法。请批改学生对下面这段英文的中文试译。",
       "",
       "【原文 ¶" + p.n + "】", p.en, "",
       "【参考译文（仅供你参照）】", p.zh, "",
@@ -997,9 +999,9 @@
   function instr() {
     var f = T.base;
     var pd = PARAS[f.key] || {};
-    var what = f.kind === "tq" ? (pd.tq === "qa" ? "学生正在做" + XN + "复习单元测的阅读问答题（根据课文段落用英文作答），段落和题目如下：" : "学生正在做" + XN + "复习单元测的段落英译汉，原文如下：") : f.kind === "essay" ? "学生正在写英文作文，题目（" + topicTitle() + "）：" : pd.dir === "c2e" ? "学生正在做汉译英练习，中文原文（¶" + f.n + "）：" : f.kind === "gd" ? "学生正在读教材中的中文导读《" + guideTitle() + "》（" + f.label + "）：" : f.kind === "q" ? "学生正在做的题目（" + f.label + "）：" : f.kind === "czx" ? "学生正在看完形填空的解析（" + f.label + "），所在段落和这一空的选项：" : f.kind === "cz" ? "学生正在做的完形填空段落（" + f.label + "）：" : "学生正在读的段落（¶" + f.n + "）原文：";
+    var what = f.kind === "tq" ? (pd.tq === "qa" ? "学生正在做" + XN + "复习单元测的阅读问答题（根据课文段落用英文作答），段落和题目如下：" : "学生正在做" + XN + "复习单元测的段落英译汉，原文如下：") : f.kind === "essay" ? "学生正在写英文作文，题目（" + topicTitle() + "）：" : pd.dir === "c2e" ? "学生正在做汉译英练习，中文原文（¶" + f.n + "）：" : f.kind === "gd" ? "学生正在读中文导读《" + guideTitle() + "》（" + f.label + "）：" : f.kind === "q" ? "学生正在做的题目（" + f.label + "）：" : f.kind === "czx" ? "学生正在看完形填空的解析（" + f.label + "），所在段落和这一空的选项：" : f.kind === "cz" ? "学生正在做的完形填空段落（" + f.label + "）：" : "学生正在读的段落（¶" + f.n + "）原文：";
     var lines = [
-      "你是一位耐心的" + CO.subject + "导师。学生是" + CO.student + "，正在第一遍精读" + CO.textbook + " " + lessonCtx(f.lesson) + (f.kind === "para" ? "" : "，现在在做这一课的课后练习") + "。",
+      "你是一位耐心的" + CO.subject + "导师。学生是" + CO.student + "，正在第一遍精读" + bookOf(f.lesson) + " " + lessonCtx(f.lesson) + (f.kind === "para" ? "" : "，现在在做这一课的课后练习") + "。",
       what, f.en, ""
     ];
     if (f.kind === "essay") {
@@ -1083,7 +1085,7 @@
   function cardPrompt(v) {
     var p = PARAS[v.key] || { en: "" };
     return [
-      "你在为一名" + CO.student + "整理" + CO.subject + "学习卡片。教材是 " + lessonCtx(v.lesson) + "。",
+      "你在为一名" + CO.student + "整理" + CO.subject + "学习卡片。课文是 " + bookOf(v.lesson) + " " + lessonCtx(v.lesson) + "。",
       p.en ? "所在段落（¶" + v.n + "）原文：\n" + p.en + "\n" : "",
       "学生选中的内容（来自" + (v.src || "原文") + "）：「" + v.sel + "」",
       "学生的提问：" + v.q,
@@ -1540,7 +1542,7 @@
       paras: Array.prototype.map.call(sec.querySelectorAll(".rd-text .para"), function (p) { var o = p.querySelector(".orig"), n = p.querySelector(".pn span"); return { text: (n ? n.textContent + " " : "") + (o ? o.textContent : "") }; }) };
     if (!data.paras.length) data.paras = Array.prototype.map.call(el.querySelectorAll(".sa-ctx p"), function (p) { return { text: p.textContent }; });
     var what = sec.dataset.group === "课后作业" ? " 的课后作业简答题：根据课文用英文回答问题。" : " 课后阅读理解的简答题：根据文章用英文回答问题。";
-    var prompt = qaPrompt({ ans: ans }, data).replace(/^[^\n]*/, "你是一位耐心、以鼓励为主的" + CO.subject + "老师。学生是" + CO.student + "，在做" + CO.textbook + " " + LN(no) + what + "请按" + XN + "考试“" + EX.qa.title + "”题的标准批改，满分 " + QP + " 分。题目若是补全句子，学生用名词短语逐项填写即可，language 一项按用词和形式是否正确给分。");
+    var prompt = qaPrompt({ ans: ans }, data).replace(/^[^\n]*/, "你是一位耐心、以鼓励为主的" + CO.subject + "老师。学生是" + CO.student + "，在做" + bookOf(no) + " " + LN(no) + what + "请按" + XN + "考试“" + EX.qa.title + "”题的标准批改，满分 " + QP + " 分。题目若是补全句子，学生用名词短语逐项填写即可，language 一项按用词和形式是否正确给分。");
     btn.disabled = true; gs.innerHTML = "<span class=\"busy\">AI 正在批改，通常需要半分钟到一分钟…</span>";
     AI.sample.json(prompt).then(function (res) {
       var o = res && typeof res === "object" ? res : {};

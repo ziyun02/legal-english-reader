@@ -62,6 +62,8 @@ const mock = `(() => {
   ok(err.includes('判决书原文疏漏') && !err.includes('教材错误'), '勘误汇总的说明用内容文件里的 err_intro');
   ok(await P.locator(S + '-err .err-list li').count() >= 1 && err.includes('ejusdem generis'), '收集到前几部分的勘误（¶48）');
 
+  const legend = await P.locator('.legend').first().textContent().catch(() => '');
+  ok(legend.includes('原文勘误') && !legend.includes('教材勘误'), '图例显示“原文勘误”（course.py 的 labels.err）');
   console.log('提问与链接');
   await P.evaluate(() => { const p = document.querySelector('#l100-lt1w1 .lt-txt p'); p.scrollIntoView({ block: 'center' }); const w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT); let t = w.nextNode(); while (t && t.length < 13) t = w.nextNode(); const r = document.createRange(); r.setStart(t, 0); r.setEnd(t, 12); const s = getSelection(); s.removeAllRanges(); s.addRange(r); p.dispatchEvent(new MouseEvent('mouseup', { bubbles: true })); });
   await P.waitForTimeout(700);

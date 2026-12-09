@@ -11,6 +11,7 @@ MARK_RE = re.compile(r"\{([tlsgcx])\|([^|{}]+)\|([^{}]+)\}")
 sys.path.insert(0, HERE)
 from course import COURSE, LESSONS  # 课程配置与目录：见 course.py
 LBL = COURSE["labels"]
+CAT["x"] = COURSE["labels"].get("err", CAT["x"])  # 勘误标注的名称：course.py 的 labels.err
 TB = COURSE["textbook"]
 def LN(no):
     L = next((x for x in LESSONS if x["no"] == no), {})
@@ -34,7 +35,7 @@ def en(s):
 
 def note(kind, body):
     if kind == "法理": return f'<aside class="box law"><h4>法理延伸</h4><div>{en(body)}</div></aside>'
-    if kind == "勘误": return f'<aside class="box err"><h4>教材勘误</h4><div>{en(body)}</div></aside>'
+    if kind == "勘误": return f'<aside class="box err"><h4>{CAT["x"]}</h4><div>{en(body)}</div></aside>'
     k = NOTE_KIND[kind]
     if kind == "结构":
         rows = "".join(f"<dt>{a}</dt><dd>{b}</dd>" for a, b in body)

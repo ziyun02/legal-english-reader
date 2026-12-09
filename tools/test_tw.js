@@ -85,7 +85,7 @@ const OFFICIAL_78 = 'Whoever, by violence, threat, bribery or any other means, o
   await P.locator('#grade-l100-p81').click(); await P.waitForTimeout(1200);
   const ep = await P.evaluate(() => window.__json.find(x => x.includes('写作题目')) || '');
   ok(ep.includes('Should Courts Read Criminal Statutes Narrowly') && ep.includes('300–400 词'), '作文批改提示词：本课题目与篇幅');
-  ok(ep.includes('Lesson 0') && !/作者学校|作者专业/.test(ep), '提示词用 Lesson 0，不含个人信息');
+  ok(ep.includes('正在学习法律英语文本 Lesson 0') && !ep.includes('法律英语教材 Lesson 0') && !/作者学校|作者专业/.test(ep), '提示词写“正在学习法律英语文本 Lesson 0”（course.py 的 book），不含个人信息');
 
   console.log('汉译英批改（¶78）');
   const t78 = P.locator('#try-l100-p78');
