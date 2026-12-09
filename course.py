@@ -66,7 +66,7 @@ LESSONS = [
          "file": "parts/l100-3.html", "paras": rng(47, 69), "content": "l100_3"},
          {"id": "l100-4", "title": "阅读与练习", "sub": "词汇 · 完形填空 · 阅读理解（选择、简答、判断）", "range": "¶70–¶75", "status": "ready",
          "file": "parts/l100-4.html", "paras": rng(70, 75), "content": "l100_4", "kind": "practice"},
-         {"id": "l100-5", "title": "翻译与写作", "sub": "条文层级与引注 · 英译汉 · 汉译英（《刑法》第三百零七条）· 写作", "range": "¶76–¶81", "status": "planned",
+         {"id": "l100-5", "title": "翻译与写作", "sub": "条文层级与引注 · 英译汉 · 汉译英（《刑法》第三百零七条）· 写作", "range": "¶76–¶81", "status": "ready",
          "file": "parts/l100-5.html", "paras": rng(76, 81), "content": "l100_5", "kind": "tw"},
          {"id": "l100-6", "title": "术语与复习", "sub": "解释规则精读 · 中美法律解释方法对照 · 易混词 · 答题表达", "status": "planned"},
          {"id": "l100-7", "title": "课后作业", "sub": "术语 · 选择 · 简答 · 段落翻译", "status": "planned"},

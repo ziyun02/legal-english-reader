@@ -95,7 +95,7 @@ GUIDE_TIPS = [
     ("section 不一定是“节”", "美国法典里的 section 是“条”（§1519 第 1519 条），单行法里的 section 讲义译“节”（萨班斯法第 802 节），我国法律的“节”官方译 section（第六章第二节）。看到 section 先判断它在哪个层级，再决定译法。"),
     ("paragraph 也不一定是“款”", "我国的“款”官方译 paragraph；美国法 §1512(c)(1) 里的 paragraph (1) 位于 subsection 之下，相当于我国的“项”。所以“第三百零七条第二款”是 «paragraph 2 of Article 307»，而 §1512(c)(1) 不能译成“第 1512 条第 (c) 项第 (1) 款”。"),
     ("引用顺序：中文从大到小，英文常从小到大", "“第三百零七条第二款”→ «paragraph 2 of Article 307»；“第六章第二节”→ «Section 2 of Chapter VI»。美国法典的写法则从大到小直接连写：«18 U. S. C. §1512(c)(1)»。"),
-    ("刑法条文的“……的，处……”", "我国刑法分则的典型句式是“［行为］的，处［刑罚］”。官方英译通常用 «Whoever …, shall be sentenced to …» 或 «If …, he shall be sentenced to …»：罪状变成 whoever 引导的主语从句，法定刑用 shall be sentenced to。“情节严重的”译 «if the circumstances are serious»。"),
+    ("刑法条文的“……的，处……”", "我国刑法分则的典型句式是“［行为］的，处［刑罚］”。官方英译通常用 «Whoever … shall be sentenced to …»（主语从句后面不加逗号）或 «if …, he shall be sentenced to …»：罪状变成 whoever 引导的主语从句，法定刑用 shall be sentenced to。“情节严重的”译 «if the circumstances are serious»。"),
     ("法定刑的数字", "“三年以下”是 «not more than three years»（包括三年），“三年以上七年以下”是 «not less than three years but not more than seven years»。《刑法》第九十九条规定“以上、以下、以内，包括本数”，所以不要译成 less than / more than。"),
 ]
 
@@ -139,22 +139,22 @@ E2C = [
 
 C2E = [
  dict(n=78,
-  en="以{t|暴力、威胁、贿买|violence, threat, bribery}等方法{t|阻止证人作证|obstruct a witness from giving testimony}或者{t|指使他人作伪证|instigate another person to give false testimony}的，处{t|三年以下有期徒刑|fixed-term imprisonment of not more than three years}或者{t|拘役|criminal detention}；{s|情节严重的|where the circumstances are serious（刑法条文中加重法定刑的固定表述）}，处{t|三年以上七年以下有期徒刑|fixed-term imprisonment of not less than three years but not more than seven years}。",
-  zh="__OFFICIAL_307_1__",
+  en="以{t|暴力、威胁、贿买|violence, threat, bribery}等方法{t|阻止证人作证|obstruct a witness from giving testimony}或者{t|指使他人作伪证|instigate another person to give false testimony}的，处{t|三年以下有期徒刑|fixed-term imprisonment of not more than three years}或者{t|拘役|short-term custody（官方英译；也常译 criminal detention）}；{s|情节严重的|if the circumstances are serious（刑法条文中升格法定刑的固定表述）}，处{t|三年以上七年以下有期徒刑|fixed-term imprisonment of not less than three years but not more than seven years}。",
+  zh="Whoever, by violence, threat, bribery or any other means, obstructs a witness from giving testimony or instigates another person to give false testimony shall be sentenced to fixed-term imprisonment of not more than three years or short-term custody; if the circumstances are serious, he shall be sentenced to fixed-term imprisonment of not less than three years but not more than seven years.",
   notes=[
    ("结构", [
      ("罪状", "以暴力、威胁、贿买等方法 + 阻止证人作证 / 指使他人作伪证 + 的 → Whoever, by …, obstructs … or instigates …"),
-     ("基本刑", "处三年以下有期徒刑或者拘役 → shall be sentenced to fixed-term imprisonment of not more than three years or criminal detention"),
-     ("加重刑", "情节严重的，处三年以上七年以下有期徒刑 → if the circumstances are serious, …"),
+     ("基本刑", "处三年以下有期徒刑或者拘役 → shall be sentenced to fixed-term imprisonment of not more than three years or short-term custody"),
+     ("加重刑", "情节严重的，处三年以上七年以下有期徒刑 → if the circumstances are serious, he shall be sentenced to …（官方英译补出主语 he）"),
    ]),
    ("句式", "“……的，处……”是我国刑法分则最典型的句式：“的”字结构作主语，指“实施这种行为的人”。官方英译用 whoever 引导的主语从句，谓语用 «shall be sentenced to»。注意方式状语“以暴力、威胁、贿买等方法”在英文里放在 whoever 之后、谓语动词之前，用逗号隔开：«Whoever, by violence, threat, bribery or any other means, obstructs …»。"),
    ("术语", "“等方法”是不完全列举，译 «or any other means»，和第 1519 条后面的兜底用语作用相同，同类解释规则（[¶38]）在我国刑法解释中也适用：“等方法”应当与暴力、威胁、贿买的强制或收买性质相当。“贿买”是用财物收买，译 bribery。“伪证”是 false testimony。"),
-   ("术语", "我国刑罚的主刑有五种：管制（public surveillance）、拘役（criminal detention）、有期徒刑（fixed-term imprisonment）、无期徒刑（life imprisonment）、死刑（death penalty），见《刑法》第三十三条。拘役是一个月以上六个月以下，由公安机关就近执行，和美国的 jail（短期监禁）大致相当，但不要译成 detention 了事，“拘留”“羁押”“拘役”在我国法上是三回事。"),
+   ("术语", "我国刑罚的主刑有五种：管制、拘役、有期徒刑、无期徒刑、死刑（《刑法》第三十三条）。本条官方英译把“拘役”译作 «short-term custody»、“有期徒刑”译作 «fixed-term imprisonment»；其他译本里“拘役”常作 «criminal detention»。拘役是一个月以上六个月以下，由公安机关就近执行，和美国的 jail（短期监禁）大致相当。不要只译 detention：“拘留”“羁押”“拘役”在我国法上是三回事，刑事拘留是强制措施，拘役才是刑罚。"),
    ("联系", "比较第 1519 条：美国法最高刑 20 年、没有最低刑（判例精读 [¶67]），我国第三百零七条第一款最高刑七年、分两档。美国第 1512 条 (b) 款处罚的是“以暴力、威胁引诱他人隐瞒证据”，和我国本款“以暴力、威胁、贿买等方法阻止证人作证”是同一思路：惩罚的是对证人施加不正当影响。"),
   ]),
  dict(n=79,
-  en="{t|帮助当事人毁灭、伪造证据|help any of the parties destroy or forge evidence}，{s|情节严重的|where the circumstances are serious}，处三年以下有期徒刑或者拘役。",
-  zh="__OFFICIAL_307_2__",
+  en="{t|帮助当事人毁灭、伪造证据|help any of the parties destroy or forge evidence}，{s|情节严重的|if the circumstances are serious（本款是入罪条件）}，处三年以下有期徒刑或者拘役。",
+  zh="Whoever helps any of the parties destroy or forge evidence, if the circumstances are serious, shall be sentenced to fixed-term imprisonment of not more than three years or short-term custody.",
   notes=[
    ("句式", "本款的“的”字放在“情节严重”后面：“帮助……证据，情节严重的，处……”，即只有情节严重才构成犯罪（入罪门槛），和第一款“情节严重的”作为加重情节（升格法定刑）作用不同。翻译时用 «if the circumstances are serious» 修饰整个罪状，法定刑只有一档。"),
    ("术语", "“当事人”在刑事诉讼中指被害人、自诉人、犯罪嫌疑人、被告人、附带民事诉讼的原告人和被告人（《刑事诉讼法》第一百零八条第二项）；本罪的“当事人”通说还包括民事、行政诉讼的当事人。官方英译用 «any of the parties»。“毁灭”译 destroy，“伪造”译 forge（也可以用 fabricate、falsify）。"),
@@ -163,11 +163,11 @@ C2E = [
   ]),
  dict(n=80,
   en="{t|司法工作人员|judicial officer（《刑法》第九十四条：有侦查、检察、审判、监管职责的工作人员）}犯{c|前两款罪|the crimes mentioned in the preceding two paragraphs}的，{t|从重处罚|be given a heavier punishment}。",
-  zh="__OFFICIAL_307_3__",
+  zh="Any judicial officer who commits any of the crimes mentioned in the preceding two paragraphs shall be given a heavier punishment.",
   notes=[
    ("术语", "“司法工作人员”是刑法上的专门概念，《刑法》第九十四条规定：本法所称司法工作人员，是指有侦查、检察、审判、监管职责的工作人员。所以它包括公安机关的侦查人员和监狱的监管人员，比英文 judicial（审判的）的通常范围宽，译 judicial officer 时要知道这一点。"),
    ("术语", "“从重处罚”是在法定刑幅度以内判处较重的刑罚，官方英译 «be given a heavier punishment»；“加重处罚”是在法定刑以上判处刑罚，我国刑法原则上不采用；“从轻处罚”常译 «be given a lighter punishment»；“减轻处罚”是在法定刑以下判处刑罚，常译 «be given a mitigated punishment»（《刑法》第六十二条、第六十三条；这两个译法以官方英译本为准）。四个词在考试中常一起出现。"),
-   ("句式", "“犯前两款罪的”：“前两款”指本条第一款和第二款，英文 «the preceding two paragraphs»；“犯……罪的”是主语，英文常用 «Any judicial officer who commits …» 或 «A judicial officer who commits …»。具体措辞以官方英译为准，见参考译文。"),
+   ("句式", "“犯前两款罪的”：“前两款”指本条第一款和第二款，英文 «the preceding two paragraphs»；“犯……罪的”是主语，英文常用 «Any judicial officer who commits …» 或 «A judicial officer who commits …»。官方英译用的是 «Any judicial officer who commits any of the crimes mentioned in the preceding two paragraphs»。"),
    ("联系", "美国第 1519 条没有对司法人员从重处罚的规定，但量刑指南对“滥用公共信任职位”（abuse of position of public trust）有加重量刑的一般规定（《美国量刑指南》§3B1.3）。我国把这一点直接写进分则条文，是两国立法技术的一个差别。"),
   ]),
 ]
@@ -183,19 +183,40 @@ STEPS = {
     _kw("指使他人作伪证", "指使他人作伪证", "instigate sb to do", ["instigates another person to give false testimony", "instigate another person to give false testimony", "instigates others to give false testimony", "induces another person to give false testimony"], "instigate sb to do：唆使、指使；“伪证”false testimony（伪证罪 perjury 是另一回事，见第三百零五条）。"),
     _kw("处……有期徒刑", "处三年以下有期徒刑", "be sentenced to …", ["shall be sentenced to fixed-term imprisonment", "be sentenced to fixed-term imprisonment", "shall be sentenced to fixed-term imprisonment of not more than three years"], "“处”= shall be sentenced to；有期徒刑 fixed-term imprisonment。"),
     _kw("三年以下", "三年以下", "not … than", ["not more than three years", "no more than three years", "up to three years"], "“以下”包括本数（《刑法》第九十九条），所以是 not more than，不是 less than。"),
-    _kw("拘役", "拘役", "刑种名称", ["criminal detention"], "拘役是主刑的一种，一个月以上六个月以下。"),
+    _kw("拘役", "拘役", "刑种名称", ["short-term custody", "criminal detention"], "全国人大官方英译（本条）作 short-term custody，其他译本常作 criminal detention，考试两种都可以；拘役是主刑的一种，一个月以上六个月以下。"),
     _kw("情节严重的", "情节严重的", "if / where + circumstances", ["if the circumstances are serious", "where the circumstances are serious", "if the circumstances are severe"], "刑法英译的固定说法；“情节特别严重的”是 if the circumstances are especially serious。"),
     _kw("三年以上七年以下", "三年以上七年以下", "not less than … but not more than …", ["not less than three years but not more than seven years", "not less than three years and not more than seven years", "no less than three years but no more than seven years"], "“以上”“以下”都包括本数。"),
-  ], sk=[]),
+  ], sk=[
+    ["以暴力、威胁、贿买等方法阻止证人作证或者指使他人作伪证的，",
+     "Whoever, by violence, threat, bribery or any other means, [[obstructs|prevents]] a witness [[from giving testimony|from testifying]] or [[instigates]] another person to give [[false testimony]]",
+     "罪状部分：whoever 引导的主语从句一直到 false testimony；方式状语 by … means 插在 whoever 和动词之间。注意主语从句后面不加逗号，直接接谓语 shall be sentenced。"],
+    ["处三年以下有期徒刑或者拘役；",
+     "shall be sentenced to [[fixed-term imprisonment]] of [[not more than]] three years or [[short-term custody|criminal detention]];",
+     "“处”= shall be sentenced to；“三年以下”包括三年，所以是 not more than。"],
+    ["情节严重的，处三年以上七年以下有期徒刑。",
+     "[[if the circumstances are serious|where the circumstances are serious]], he shall be sentenced to fixed-term imprisonment of [[not less than]] three years [[but not more than]] seven years.",
+     "第二档法定刑另起一个分句，官方英译补出主语 he。"],
+  ]),
  79: dict(kw=[
     _kw("帮助当事人", "帮助当事人", "help + 宾语 + 不带 to 的不定式", ["helps any of the parties", "help any of the parties", "helps a party", "helps the parties", "assists a party"], "help sb do sth；“当事人”the parties（诉讼当事人）。"),
     _kw("毁灭、伪造证据", "毁灭、伪造证据", "两个动词共用宾语", ["destroy or forge evidence", "destroy or fabricate evidence", "destroy or falsify evidence", "destroy and forge evidence"], "中文顿号并列，英文用 or（任何一种行为都构成）。"),
-  ], sk=[]),
+  ], sk=[
+    ["帮助当事人毁灭、伪造证据，情节严重的，",
+     "Whoever [[helps]] any of the [[parties]] destroy or [[forge|fabricate|falsify]] evidence, [[if the circumstances are serious|where the circumstances are serious]],",
+     "help sb do sth 不带 to；“情节严重的”插在主语从句和谓语之间，用逗号隔开，说明它是入罪条件。"],
+    ["处三年以下有期徒刑或者拘役。",
+     "[[shall be sentenced to]] fixed-term imprisonment of not more than three years or short-term custody.",
+     "和第一款的基本刑写法相同。"],
+  ]),
  80: dict(kw=[
     _kw("司法工作人员", "司法工作人员", "形容词 + 名词", ["judicial officer", "judicial officers", "judicial personnel", "judicial functionary"], "刑法第九十四条的专门概念，包括侦查、检察、审判、监管人员。"),
     _kw("前两款", "前两款", "the + 形容词 + two + 名词", ["the preceding two paragraphs", "the two preceding paragraphs", "the preceding paragraphs"], "“款”= paragraph；“前款”the preceding paragraph。"),
     _kw("从重处罚", "从重处罚", "be given a … punishment", ["be given a heavier punishment", "shall be given a heavier punishment", "be punished more severely", "be given a severer punishment"], "从重 heavier；从轻 lighter；减轻 mitigated。"),
-  ], sk=[]),
+  ], sk=[
+    ["司法工作人员犯前两款罪的，从重处罚。",
+     "Any [[judicial officer]] who [[commits]] any of the crimes mentioned in the [[preceding two paragraphs|two preceding paragraphs]] shall be given a [[heavier punishment]].",
+     "“……的”这里用 any + 名词 + who 从句；“从重处罚”被动表达 shall be given a heavier punishment。"],
+  ]),
 }
 
 ESSAY = dict(
@@ -290,7 +311,7 @@ TERMS = [
     ("阻止证人作证", "obstruct a witness from giving testimony", "¶78"),
     ("指使他人作伪证", "instigate another person to give false testimony", "¶78"),
     ("有期徒刑", "fixed-term imprisonment", "¶78"),
-    ("拘役", "criminal detention", "¶78"),
+    ("拘役", "short-term custody（官方英译）; criminal detention", "¶78"),
     ("情节严重", "the circumstances are serious", "¶78、¶79"),
     ("帮助毁灭、伪造证据", "help any of the parties destroy or forge evidence", "¶79"),
     ("当事人", "party (to the proceedings)", "¶79"),
