@@ -34,6 +34,11 @@ function mock() {
   console.log('首页入口');
   await pg.goto(URL + '#home'); await pg.waitForTimeout(600);
   ok(await pg.isVisible('#home-scr a[href="#scratch"]'), '首页有“打开临时精读”');
+  const order = await pg.evaluate(() => {
+    const ys = id => document.getElementById(id).getBoundingClientRect().top;
+    return { scr: ys('home-scr'), list: ys('lesson-list'), mock: ys('home-mock') };
+  });
+  ok(order.scr < order.list && order.list < order.mock, '首页顺序：临时精读 → 各课 → 模拟测');
 
   console.log('生成');
   await pg.goto(URL + '#scratch'); await pg.waitForTimeout(600);

@@ -878,7 +878,7 @@ details.steps[open] > summary::before { content: "－"; }
 .rs-msg.good { color: var(--s); }
 
 /* 临时精读 */
-.home-scr { margin-top: -32px; border-left-color: var(--muted); }
+.home-scr { margin: 28px 0 8px; border-left-color: var(--muted); }
 .scr-form { display: flex; flex-direction: column; gap: 10px; }
 .scr-row { display: flex; flex-wrap: wrap; gap: 10px 18px; }
 .scr-row label { display: flex; align-items: center; gap: 8px; font-size: 14px; flex: 1 1 16rem; }

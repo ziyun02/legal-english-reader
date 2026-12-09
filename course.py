@@ -55,8 +55,10 @@ COURSE = {
 # paras：这一部分用到的段落编号（每课内部从 1 开始连续编号，顺序见制作手册）。
 LESSONS = [
     # 示范课：内部编号 100（不与使用者自己的课号冲突），页面上显示为 Lesson 0（shown）。
+    # offExam：不进期末模拟测（只做本课单元测）；除示范课外还没有题库时，模拟测暂用示范课的题。
+    # 各课在网页上按页面课号自动排序，登记先后不要紧。
     # 原文为美国联邦最高法院判决（公有领域），见 sources/L100.md；讲解、译文、题目均为讲义自编。
-    {"id": "l100", "no": 100, "shown": "0", "en": "Yates v. United States (2015)", "source": "美国联邦最高法院 Yates v. United States, 574 U.S. 528 (2015) 判决书（Slip Opinion，美国联邦政府作品，不受著作权保护）", "zh": "耶茨诉美国案：扔掉的鱼是不是“有形物品”",
+    {"id": "l100", "no": 100, "shown": "0", "offExam": True, "en": "Yates v. United States (2015)", "source": "美国联邦最高法院 Yates v. United States, 574 U.S. 528 (2015) 判决书（Slip Opinion，美国联邦政府作品，不受著作权保护）", "zh": "耶茨诉美国案：扔掉的鱼是不是“有形物品”",
      "ctx": "美国联邦最高法院判决书，讲制定法解释", "book": "法律英语文本", "note": "示范课",
      "parts": [
          {"id": "l100-1", "title": "正文（上）", "sub": "Ginsburg 大法官意见：引言、I 案情与审理经过", "range": "¶1–¶17", "status": "ready",

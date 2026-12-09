@@ -10,6 +10,15 @@ MARK_RE = re.compile(r"\{([tlsgcx])\|([^|{}]+)\|([^{}]+)\}")
 
 sys.path.insert(0, HERE)
 from course import COURSE, LESSONS  # 课程配置与目录：见 course.py
+
+def _lesson_order(L):
+    """网页上各课按页面课号排（有 shown 用 shown，否则用 no），与 course.py 里登记的先后无关。"""
+    s = L.get("shown", L["no"])
+    try:
+        return (0, float(s), L["no"])
+    except (TypeError, ValueError):
+        return (1, str(s), L["no"])
+LESSONS.sort(key=_lesson_order)
 LBL = COURSE["labels"]
 CAT["x"] = COURSE["labels"].get("err", CAT["x"])  # 勘误标注的名称：course.py 的 labels.err
 TB = COURSE["textbook"]

@@ -382,7 +382,7 @@
         (pr.vocab ? "<span>收录 " + pr.vocab + " 条</span>" : "") + "</div></div><span class=\"btn sm l-go\" aria-hidden=\"true\">" + (pr.ready ? "进入学习" : "查看目录") + "</span></a>" + unitLine(L);
       list.appendChild(li);
     });
-    var mk = $("home-mock"), ml = testsFor("mock"), mlast = ml.filter(function (t) { return t.finished && !t.abandoned; })[0], bl = bankLessons();
+    var mk = $("home-mock"), ml = testsFor("mock"), mlast = ml.filter(function (t) { return t.finished && !t.abandoned; })[0], bl = examLessons();
     mk.innerHTML = "<div class=\"hm-l\"><p class=\"eyebrow\">Final · Mock Exam</p><h2>" + XN + "模拟测</h2><p>按" + XN + "题型：" + (EX.terms.core + EX.terms.ext) + " 道" + EX.terms.title + " + " + EX.qa.n + " 道" + EX.qa.title + " + " + EX.trans.n + " 题" + EX.trans.title + "，满分 " + (EX.terms.core + EX.terms.ext + EX.qa.n * QP + EX.trans.n * TP) + " 分，默认 " + EX.minutes + " 分钟，考试模式。从 " +
       (bl.length ? bl.map(function (x) { return "" + LN(x.no); }).join("、") : "（暂无）") + " 抽题，大题按课分配，每课都会考到。另有专项练习、成绩分析、纸质试卷和" + allN() + "术语总复习。</p>" +
       (ml.length ? "<p class=\"hm-rec\">已做 " + ml.length + " 套" + (mlast ? " · 最近一次 " + fmt(tScore(mlast).s) + " / " + tScore(mlast).m : "") + "</p>" : "") + "</div>" +
@@ -2551,6 +2551,9 @@
   }
   function testById(id) { for (var i = 0; i < TESTS.length; i++) if (TESTS[i].id === id) return TESTS[i]; return null; }
   function bankLessons() { return LESSONS.filter(function (L) { return !!L.bank; }); }
+  // 模拟测（含专项练习、纸质试卷）的抽题范围：有题库、且没标 offExam 的课（示范课标了 offExam，只做单元测）；
+  // 除示范课外还没有任何题库时，退回到全部有题库的课，好让刚开始用的人也能试模拟测。
+  function examLessons() { var b = bankLessons(), e = b.filter(function (L) { return !L.offExam; }); return e.length ? e : b; }
   function loadBank(L) {
     if (!L || !L.bank) return Promise.reject(new Error("no bank"));
     if (BANK[L.no]) return Promise.resolve(BANK[L.no]);
@@ -2655,7 +2658,7 @@
     return terms.concat(qa, tr);
   }
   function newTest(kind, lessonNo, mode, minutes, wrongFirst, drill, drillLessons) {
-    var lessons = kind === "unit" ? [lessonNo] : kind === "drill" && drillLessons && drillLessons.length ? drillLessons : bankLessons().map(function (L) { return L.no; });
+    var lessons = kind === "unit" ? [lessonNo] : kind === "drill" && drillLessons && drillLessons.length ? drillLessons : examLessons().map(function (L) { return L.no; });
     return Promise.all(lessons.map(function (no) { return loadBank(lessonByNo(no)); })).then(function () {
       var items = drawItems(TSPEC[kind === "drill" ? "drill-" + drill : kind], lessons, wrongFirst), now = Date.now();
       var t = { id: "T" + now.toString(36) + Math.random().toString(36).slice(2, 5), kind: kind, lesson: kind === "unit" ? lessonNo : 0, lessons: lessons, mode: mode,
@@ -2682,7 +2685,7 @@
   /* test home: #test-l7 and #mock */
   function showTestHome(L) {
     stopTick(); showView("test"); CUR.lesson = L; CUR.part = null; TCUR = null; PARAS = {};
-    var mock = !L, kind = mock ? "mock" : "unit", spec = TSPEC[kind], bl = bankLessons();
+    var mock = !L, kind = mock ? "mock" : "unit", spec = TSPEC[kind], bl = examLessons();
     crumbs(mock ? [{ text: "" + XN + "模拟测" }] : [{ text: "" + LN(L.no), href: "#" + L.id }, { text: "单元测" }]);
     var max = spec.core + spec.ext + spec.qa * QP + spec.tr * TP;
     $("test-head").innerHTML = "<p class=\"eyebrow\">" + CO.title + " · " + (mock ? "" + XN + "模拟" : "" + LN(L.no) + " 单元测") + "</p><h1>" + (mock ? "" + XN + "模拟测" : esc(L.en)) + "</h1>" +
@@ -2743,7 +2746,7 @@
   function wrongHTML(wl) { return "<div class=\"t-wrong\" id=\"t-wrong\" data-n=\"" + wl.length + "\"><p class=\"load-msg\">正在加载……</p></div>"; }
   function fillWrong(body) {
     var box = body.querySelector("#t-wrong"); if (!box) return;
-    var lessons = CUR.lesson ? [CUR.lesson.no] : bankLessons().map(function (x) { return x.no; });
+    var lessons = CUR.lesson ? [CUR.lesson.no] : examLessons().map(function (x) { return x.no; });
     var wl = wrongList(lessons), terms = wl.filter(function (s) { return s.type === "term"; }), big = wl.filter(function (s) { return s.type !== "term"; });
     var h = "";
     if (terms.length) h += "<h3>术语</h3><ul class=\"tw-terms\">" + terms.map(function (s) {
@@ -3576,7 +3579,7 @@
       ".key{break-before:page}.key h1{font-size:20px}.ka li{margin:0 0 6px}.pts{margin:4px 0 6px;padding-left:1.4em;font-size:13.5px}.ref{font-size:13.5px;border-left:3px solid #999;padding-left:8px;margin:4px 0 12px}" +
       "@media screen{body{padding:24px}.tip{background:#f4f1e8;padding:8px 12px;border-radius:4px;font-family:sans-serif;font-size:13px}}@media print{.tip{display:none}}</style></head><body>" +
       "<p class=\"tip\">用浏览器的“打印”（Ctrl/⌘ + P）打印本页，或选择“另存为 PDF”。参考答案在最后，另起一页。</p>" +
-      "<h1>" + CO.subject + XN + "模拟试卷</h1><p class=\"sub\">考试范围：" + bankLessons().map(function (x) { return LN(x.no); }).join("、") + " · 考试时间 " + EX.minutes + " 分钟 · 满分 " + (EX.terms.core + EX.terms.ext + EX.qa.n * QP + EX.trans.n * TP) + " 分</p>" +
+      "<h1>" + CO.subject + XN + "模拟试卷</h1><p class=\"sub\">考试范围：" + examLessons().map(function (x) { return LN(x.no); }).join("、") + " · 考试时间 " + EX.minutes + " 分钟 · 满分 " + (EX.terms.core + EX.terms.ext + EX.qa.n * QP + EX.trans.n * TP) + " 分</p>" +
       "<div class=\"info\"><span>姓名：__________</span><span>学号：__________</span><span>得分：__________</span></div>" +
       "<h2>一、法律术语英译汉（共 " + terms.length + " 小题，每小题 1 分，共 " + terms.length + " 分）</h2><ol class=\"tm\">" + terms.map(function (o) { return "<li>" + E(o.d.en) + "<span class=\"blank\"></span></li>"; }).join("") + "</ol>" +
       "<h2>二、" + EX.qa.title + "（共 " + qa.length + " 小题，每小题 " + QP + " 分，共 " + qa.length * QP + " 分）</h2><p>阅读下列课文段落，用英文回答问题。</p>" +
