@@ -3,6 +3,9 @@
 import re, html, sys, os, json, importlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "content"))
+# 内容文件改了就要重新读：不写 .pyc，并清掉旧的缓存（否则同一秒内改过的文件可能读到旧内容）
+sys.dont_write_bytecode = True
+import shutil; shutil.rmtree(os.path.join(HERE, "content", "__pycache__"), ignore_errors=True)
 
 CAT = {"t": "法律术语", "l": "拉丁语·格言", "s": "法律句式", "g": "语法难点", "c": "高频搭配", "x": "教材勘误"}
 NOTE_KIND = {"术语": "t", "拉丁": "l", "句式": "s", "语法": "g", "搭配": "c", "词汇": "c", "结构": "p", "联系": "r"}
@@ -48,6 +51,7 @@ def en(s):
 def note(kind, body):
     if kind == "法理": return f'<aside class="box law"><h4>法理延伸</h4><div>{en(body)}</div></aside>'
     if kind == "勘误": return f'<aside class="box err"><h4>{CAT["x"]}</h4><div>{en(body)}</div></aside>'
+    assert kind in NOTE_KIND, f"讲解类别“{kind}”不存在，只能用：{'、'.join(list(NOTE_KIND) + ['法理', '勘误'])}（修辞、译法等可归入句式、词汇或搭配）"
     k = NOTE_KIND[kind]
     if kind == "结构":
         rows = "".join(f"<dt>{a}</dt><dd>{b}</dd>" for a, b in body)
@@ -464,8 +468,17 @@ def build_bank(L):
         if p.get("status") != "ready" or p.get("kind") not in (None, "review", "hw"): continue
         mod = importlib.import_module(p["content"])
         for x in (mod.PARAS if p.get("kind") in ("review", "hw") else [y for sec in mod.SECTIONS for y in sec["paras"]]): paras[x["n"]] = x
+    # 段落翻译、阅读问答还可以引用阅读与练习的阅读材料、翻译与写作的英译汉段落（这些段落不参与术语自动收录）
+    refp = dict(paras)
+    for p in L["parts"]:
+        if p.get("status") != "ready" or p.get("kind") not in ("practice", "tw"): continue
+        mod = importlib.import_module(p["content"])
+        src = [x for S in mod.SETS for x in S.get("paras", [])] if p["kind"] == "practice" else list(mod.E2C)
+        for x in src:
+            if isinstance(x, dict) and "n" in x and x.get("dir") != "c2e": refp.setdefault(x["n"], x)
     def pdata(n):
-        x = paras[n]
+        assert n in refp, f"题库 l{no}_bank.py 引用了 ¶{n}，但它不是正文、判例、阅读材料、英译汉、术语解说英文段或作业段落（汉译英、写作的段落不能用；术语解说原文用 LT 键名）"
+        x = refp[n]
         return {"key": pkey(no, n), "n": n, "label": f"¶{n}", "html": mark(x["en"]), "text": plain(x["en"]), "quote": bool(x.get("quote"))}
     def xdata(k, src):
         return {"key": f"l{no}-{k}", "n": 0, "label": B.EXTRA[k]["label"] if k in B.EXTRA and src is B.EXTRA else LBL["lt"], "html": html.escape(src[k]["en"] if isinstance(src[k], dict) else src[k]), "text": src[k]["en"] if isinstance(src[k], dict) else src[k], "quote": False}
@@ -500,7 +513,7 @@ def build_bank(L):
         if isinstance(ps, str):
             ex = B.EXTRA[ps]; pl = [xdata(ps, B.EXTRA)]; zh = ex["zh"]; note_ = ex.get("note", ""); label = ex["label"]
         else:
-            pl = [pdata(n) for n in ps]; zh = "".join(paras[n]["zh"] for n in ps); note_ = ""; label = "¶" + (f"{ps[0]}–¶{ps[-1]}" if len(ps) > 1 else str(ps[0]))
+            pl = [pdata(n) for n in ps]; zh = "".join(refp[n]["zh"] for n in ps); note_ = ""; label = "¶" + (f"{ps[0]}–¶{ps[-1]}" if len(ps) > 1 else str(ps[0]))
         full = nq(" ".join(p["text"] for p in pl))
         for s_, _, _ in teach: assert nq(s_) in full, (tid, s_)
         trans.append({"id": tid, "label": label, "paras": pl, "zh": zh, "note": note_, "tags": tags, "w": tagw(tags),

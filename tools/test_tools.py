@@ -92,6 +92,36 @@ ok("0 处对不上" in para(right), "被脚注隔开的短句、行末断词：�
 for a, b in (("dismissed", "rejected"), ("reluctant", "reluctent"), ("similar", "similiar"), ("foreign law", "foreign laws")):
     ok("1 处对不上" in para(right.replace(a, b)), f"改一处（{a} → {b}）：报")
 
+print("facts.py / pack.py --web / build.py 报错信息")
+fx = os.path.join(W, "content", "l9_1.py")
+SEC = "SECTIONS = [dict(id='a', kicker='一', title='t', range='¶1', intro='', paras=[dict(n=1, en='x', zh='', notes=["
+open(fx, "w", encoding="utf-8").write(SEC +
+    "('联系', '我国《著作权法》第二十二条规定署名权保护期不受限制。'),"
+    "('联系', '《民事诉讼法》第一百七十七条规定二审处理（来源：全国人大网）。'),"
+    "('联系', '《商标法》第五十七条（待核）。'),"
+    "('联系', 'If U.S. law did not apply, the complaint was dismissed.')])])]\n")
+import re as _re
+c = open(os.path.join(W, "course.py"), encoding="utf-8").read()
+if '"no": 9,' not in c:
+    r = run(W, "tools/new_lesson.py", "9", "Nine", "第九课", "--no-case", "--no-hw")
+c = open(os.path.join(W, "course.py"), encoding="utf-8").read()
+c = c.replace('{"id": "l9-1", "title": "正文（上）", "sub": "", "status": "planned", "content": "l9_1"}',
+              '{"id": "l9-1", "title": "正文（上）", "sub": "", "status": "ready", "file": "parts/l9-1.html", "paras": [1], "content": "l9_1"}')
+open(os.path.join(W, "course.py"), "w", encoding="utf-8").write(c)
+out = run(W, "tools/facts.py", "9").stdout
+ok("第二十二条" in out and "第一百七十七条" not in out and "第五十七条" not in out, "facts.py：只列既没写来源也没写“待核”的说法")
+ok("不再列出" in run(W, "tools/facts.py", "100").stdout, "facts.py：示范课不列")
+open(fx, "a", encoding="utf-8").write("SECTIONS[0]['paras'][0]['notes'].append(('修辞', 'x'))\n")
+r = run(W, "build.py")
+ok(r.returncode != 0 and "讲解类别“修辞”不存在" in r.stderr, "讲解类别写错时报清楚的中文提示")
+if not (r.returncode != 0 and "讲解类别“修辞”不存在" in r.stderr): print(r.stderr[-600:])
+open(fx, "w", encoding="utf-8").write(SEC + "])])]\n")
+r = run(W, "build.py")
+ok(r.returncode == 0, "build.py 生成成功")
+if r.returncode: print(r.stderr[-600:])
+r = run(W, "tools/pack.py", "--web")
+ok(r.returncode == 0 and any(x.endswith(".zip") and not x.startswith("进度包") for x in os.listdir(W)), "pack.py --web 把网页压成 zip")
+
 shutil.rmtree(tmp, ignore_errors=True)
 print("全部通过" if not fails else f"{fails} 项未通过")
 sys.exit(1 if fails else 0)

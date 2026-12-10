@@ -4,6 +4,7 @@
   python3 tools/pack.py                 # 打包：生成 进度包-日期-时间.zip，发给使用者保存
   python3 tools/pack.py 进度包-….zip    # 解包：新对话里，使用者上传进度包后运行，恢复到上次的状态
   python3 tools/pack.py --list 进度包-….zip   # 只看包里有什么，不解开
+  python3 tools/pack.py --web           # 交付：把 dist/ 里的网页单独压成 zip，云端对话发这个（直接发 .html 常被平台拿去预览，点不动也不好下载）
 
 包里放的是使用者自己的东西：进度.md、course.py、content/ 里各课的内容文件（示范课除外）、sources/ 里的资料
 （示范课的原文除外），外加一份 manifest.json（打包时的框架版本、时间、文件清单）。网页代码不进包：
@@ -25,8 +26,15 @@ ALLOWED = [
 ]
 
 def framework_version():
+    """框架版本：git 仓库里取当前提交号；从 GitHub 下载的 ZIP 里读 VERSION（打包时由 GitHub 填入“提交号 日期”）。"""
     try:
-        return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=HERE, capture_output=True, text=True, timeout=10).stdout.strip() or "unknown"
+        v = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=HERE, capture_output=True, text=True, timeout=10).stdout.strip()
+        if v: return v
+    except Exception:
+        pass
+    try:
+        v = open(os.path.join(HERE, "VERSION"), encoding="utf-8").read().split()[0]
+        return v if not v.startswith("$") else "unknown"
     except Exception:
         return "unknown"
 
@@ -54,6 +62,16 @@ def pack():
     size = os.path.getsize(path) / 1e6
     print(f"已打包 {len(files)} 个文件：{os.path.relpath(path, HERE)}（{size:.1f} MB）")
     print("请把这个文件发给使用者保存。下一个对话里，使用者上传它并说“继续做讲义”，运行 python3 tools/pack.py <文件名> 恢复。")
+
+def web():
+    d = os.path.join(HERE, "dist")
+    pages = [f for f in os.listdir(d) if f.endswith(".html")] if os.path.isdir(d) else []
+    if not pages: sys.exit("dist/ 里还没有网页，先运行 python3 build.py。")
+    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M")
+    path = os.path.join(HERE, f"{os.path.splitext(pages[0])[0]}-{stamp}.zip")
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        for f in pages: z.write(os.path.join(d, f), f)
+    print(f"已压缩网页：{os.path.relpath(path, HERE)}。请把它发给使用者：下载、解压后双击 .html 用浏览器打开。")
 
 def check(z):
     names = [i.filename for i in z.infolist() if not i.is_dir()]
@@ -88,7 +106,7 @@ def unpack(path, list_only=False):
     shutil.rmtree(os.path.join(HERE, "content", "__pycache__"), ignore_errors=True)
     print(f"已恢复 {len([n for n in names if n != 'manifest.json'])} 个文件（打包时间 {man.get('time', '?')}）。被覆盖的原文件备份在 {os.path.relpath(backup, HERE)}/。")
     now = framework_version()
-    if man.get("framework") and now != "unknown" and man["framework"] != now:
+    if man.get("framework") not in (None, "unknown") and now != "unknown" and man["framework"] != now:
         print(f"注意：打包时的框架版本是 {man['framework']}，现在是 {now}。框架更新过：先运行 python3 build.py，"
               "报错就按 docs/制作手册.md 的现行格式改内容文件；course.py 里示范课那几行以新框架为准（git diff course.py 可以对比）。")
     print("下一步：读 进度.md，运行 python3 build.py 和 python3 tools/verbatim.py <课号>，确认和上次一样，再接着做。")
@@ -96,6 +114,7 @@ def unpack(path, list_only=False):
 if __name__ == "__main__":
     a = sys.argv[1:]
     if not a: pack()
+    elif a == ["--web"]: web()
     elif a[0] == "--list" and len(a) == 2: unpack(a[1], list_only=True)
     elif len(a) == 1 and a[0].endswith(".zip"): unpack(a[0])
     else: sys.exit(__doc__)

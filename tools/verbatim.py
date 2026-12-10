@@ -5,6 +5,8 @@
 import sys, os, re, importlib, difflib
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(HERE, "content")); sys.path.insert(0, HERE)
+sys.dont_write_bytecode = True
+import shutil; shutil.rmtree(os.path.join(HERE, "content", "__pycache__"), ignore_errors=True)
 no = int(sys.argv[1])
 SPACES = "--spaces" in sys.argv  # 另查空格与标点：python3 tools/verbatim.py 100 --spaces
 R = re.compile(r"\{[tlsgcx]\|([^|{}]+)\|[^{}]+\}")

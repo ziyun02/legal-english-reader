@@ -10,3 +10,4 @@ __pycache__/
 *.pyc
 进度包-*.zip
 .pack-backup/
+/*.zip
