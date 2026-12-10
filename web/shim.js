@@ -17,7 +17,7 @@
     kimi: { name: "Kimi（月之暗面）", kind: "oai", cn: true, cors: null, base: "https://api.moonshot.cn/v1", model: "kimi-k2.6", keyUrl: "https://platform.kimi.com/console/api-keys", keyHint: "sk-…" },
     anthropic: { name: "Anthropic（Claude）", kind: "anthropic", cn: false, cors: true, base: "https://api.anthropic.com/v1", model: "claude-sonnet-5-5", keyUrl: "https://console.anthropic.com/settings/keys", keyHint: "sk-ant-…" },
     openai: { name: "OpenAI（ChatGPT）", kind: "oai", cn: false, cors: true, base: "https://api.openai.com/v1", model: "gpt-6.2-sol", keyUrl: "https://platform.openai.com/api-keys", keyHint: "sk-…" },
-    gemini: { name: "Google Gemini", kind: "gemini", cn: false, cors: true, base: "https://generativelanguage.googleapis.com/v1beta", model: "gemini-3.7-flash", keyUrl: "https://aistudio.google.com/apikey", keyHint: "AIza…" }
+    gemini: { name: "Google Gemini", kind: "gemini", cn: false, cors: true, base: "https://generativelanguage.googleapis.com/v1beta", model: "gemini-3.8-flash", keyUrl: "https://aistudio.google.com/apikey", keyHint: "AIza…" }
   };
   var ORDER_CN = ["deepseek", "qwen", "zhipu", "kimi"], ORDER_INTL = ["anthropic", "openai", "gemini"];
 
@@ -264,7 +264,7 @@
       "<label class=\"as-row\"><span>API key</span><input type=\"password\" id=\"as-key\" autocomplete=\"off\" spellcheck=\"false\"></label>" +
       "<p class=\"muted as-small\" id=\"as-keylink\"></p>" +
       "<label class=\"as-row\"><span>模型</span><input type=\"text\" id=\"as-model\" spellcheck=\"false\" list=\"as-models\"><datalist id=\"as-models\"></datalist></label>" +
-      "<p class=\"muted as-small\">一般用默认值即可。模型名称会随官方更新变化，点“列出可用模型”可以看到你的 key 能用哪些。</p>" +
+      "<p class=\"muted as-small\">一般用默认值即可。模型名称会随官方更新变化：报错说模型不存在或已下线时，点“列出可用模型”，从你的 key 能用的模型里选一个填进来。</p>" +
       "<details class=\"as-adv\"><summary>高级：接口地址</summary><label class=\"as-row\"><span>接口地址</span><input type=\"text\" id=\"as-base\" spellcheck=\"false\"></label><p class=\"muted as-small\">一般不用改。官方换了地址、或控制台给了专属地址时填在这里；清空即恢复默认。</p></details>" +
       "<div class=\"rs-acts\"><button type=\"button\" class=\"btn\" id=\"as-save\">保存</button><button type=\"button\" class=\"btn ghost\" id=\"as-test\">测试连接</button><button type=\"button\" class=\"btn ghost\" id=\"as-list\">列出可用模型</button></div>" +
       "<p class=\"rs-msg\" id=\"as-msg\" role=\"status\"></p>" +

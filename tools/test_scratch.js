@@ -49,7 +49,7 @@ function mock() {
   await pg.waitForSelector('.scr-item', { timeout: 5000 });
   const prompt = await pg.evaluate(() => window.__prompts[0]);
   ok(prompt.includes('[1] ' + P1) && prompt.includes('[2] ' + P2), '提示词里按段列出原文');
-  ok(prompt.includes('法律英语') , '提示词用课程配置里的科目');
+  ok(prompt.includes('法律英语'), '提示词用课程配置里的科目');
   const texts = await pg.$$eval('.scr-item .orig', els => els.map(e => e.textContent));
   ok(texts[0] === P1 && texts[1] === P2, '原文一字不改');
   const marks = await pg.$$eval('.scr-item .orig .m', els => els.map(e => e.textContent));

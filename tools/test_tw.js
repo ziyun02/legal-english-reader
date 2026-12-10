@@ -2,6 +2,7 @@
 // 模拟 window.claude。检查：导读（类型图、分组词表、提示）、页脚、英译汉与汉译英段数、分步翻译（关键词核对、句子骨架核对，
 // 骨架填回后等于官方英译）、词表与术语表收录、作文题目记录、倒计时、作文批改与汉译英批改的提示词、导读提问。
 const { chromium } = require('playwright');
+const STUDENT = (require('fs').readFileSync(require('path').join(__dirname, '..', 'course.py'), 'utf8').match(/"student":\s*"([^"]+)"/) || [])[1];  // 提示词里的学生背景只能来自 course.py
 const URL = 'http://localhost:8765/index.html';
 const P_ = '#l100-5';
 let fails = 0;
@@ -85,7 +86,7 @@ const OFFICIAL_78 = 'Whoever, by violence, threat, bribery or any other means, o
   await P.locator('#grade-l100-p81').click(); await P.waitForTimeout(1200);
   const ep = await P.evaluate(() => window.__json.find(x => x.includes('写作题目')) || '');
   ok(ep.includes('Should Courts Read Criminal Statutes Narrowly') && ep.includes('300–400 词'), '作文批改提示词：本课题目与篇幅');
-  ok(ep.includes('正在学习法律英语文本 Lesson 0') && !ep.includes('法律英语教材 Lesson 0') && !/作者学校|作者专业/.test(ep), '提示词写“正在学习法律英语文本 Lesson 0”（course.py 的 book），不含个人信息');
+  ok(ep.includes('正在学习法律英语文本 Lesson 0') && !ep.includes('法律英语教材 Lesson 0') && !!STUDENT && ep.includes(STUDENT), '提示词写“正在学习法律英语文本 Lesson 0”（course.py 的 book），学生背景来自 course.py');
 
   console.log('汉译英批改（¶78）');
   const t78 = P.locator('#try-l100-p78');

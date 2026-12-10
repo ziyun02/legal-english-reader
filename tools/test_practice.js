@@ -2,6 +2,7 @@
 // 模拟 window.claude（内存数据库 + AI 批改）。检查：词汇即时判分与解析、完形填空交卷、阅读一选择题与简答题
 // （作答自动保存到本机与账户、交卷前不显示答案、批改提示词、得分、刷新后保留、重做保留历史）、阅读二判断题、页脚、手机版。
 const { chromium } = require('playwright');
+const STUDENT = (require('fs').readFileSync(require('path').join(__dirname, '..', 'course.py'), 'utf8').match(/"student":\s*"([^"]+)"/) || [])[1];  // 提示词里的学生背景只能来自 course.py
 const URL = 'http://localhost:8765/index.html';
 const P = '#l100-4';
 let fails = 0;
@@ -110,7 +111,7 @@ const dbOf = (pg) => pg.evaluate(() => JSON.parse(sessionStorage.getItem('__db')
   ok(pr.includes('far worse problem'), '提示词带上了题目');
   ok(pr.includes('Sorenson'), '提示词带上了评分要点');
   ok(pr.includes('nearly identical words in the same act'), '提示词带上了学生答案');
-  ok(!/作者学校|作者专业/.test(pr), '提示词不含个人信息');
+  ok(!!STUDENT && pr.includes(STUDENT), '提示词里的学生背景来自 course.py（没有写死任何人的信息）');
   ok((await A.locator(sec + ' .qz.sa[data-q="6"] .verdict').textContent()).includes('12 / 15'), '题目判语显示得分 12/15');
   ok((await A.locator(sec + ' .qz.sa[data-q="6"] .sa-fb').textContent()).includes('要点逐条对照'), '批改结果显示要点对照');
   db = await dbOf(A);
