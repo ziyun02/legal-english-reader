@@ -57,6 +57,7 @@ open(os.path.join(W, "进度.md"), "w", encoding="utf-8").write("# 进度\n")
 r = run(W, "tools/pack.py")
 zips = [x for x in os.listdir(W) if x.startswith("进度包-") and x.endswith(".zip")]
 ok(r.returncode == 0 and len(zips) == 1, "打包成功")
+ok("已压缩网页" in r.stdout or "还没有网页" in r.stdout, "打包时一并压缩网页（没有网页时提示先生成）")
 names = zipfile.ZipFile(os.path.join(W, zips[0])).namelist()
 ok({"进度.md", "course.py", "content/l9_4.py", "sources/L09.md", "manifest.json"} <= set(names), "包里有进度、course.py、内容文件、资料")
 ok(not any(n.startswith(("content/l100_", "sources/L100", "tools/", "app.js", "build.py")) for n in names), "示范课和网页代码不进包")

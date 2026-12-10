@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """进度包：在云端对话（如 claude.ai）里做讲义时，用它把做到一半的东西带到下一个对话。
 
-  python3 tools/pack.py                 # 打包：生成 进度包-日期-时间.zip，发给使用者保存
+  python3 tools/pack.py                 # 打包：生成 进度包-日期-时间.zip，并把当前网页压成 zip，两个都发给使用者
   python3 tools/pack.py 进度包-….zip    # 解包：新对话里，使用者上传进度包后运行，恢复到上次的状态
   python3 tools/pack.py --list 进度包-….zip   # 只看包里有什么，不解开
   python3 tools/pack.py --web           # 交付：把 dist/ 里的网页单独压成 zip，云端对话发这个（直接发 .html 常被平台拿去预览，点不动也不好下载）
@@ -62,6 +62,8 @@ def pack():
     size = os.path.getsize(path) / 1e6
     print(f"已打包 {len(files)} 个文件：{os.path.relpath(path, HERE)}（{size:.1f} MB）")
     print("请把这个文件发给使用者保存。下一个对话里，使用者上传它并说“继续做讲义”，运行 python3 tools/pack.py <文件名> 恢复。")
+    if os.path.isdir(os.path.join(HERE, "dist")) and any(f.endswith(".html") for f in os.listdir(os.path.join(HERE, "dist"))): web()
+    else: print("dist/ 里还没有网页：先运行 python3 build.py，再运行 python3 tools/pack.py --web。")
 
 def web():
     d = os.path.join(HERE, "dist")
@@ -71,7 +73,8 @@ def web():
     path = os.path.join(HERE, f"{os.path.splitext(pages[0])[0]}-{stamp}.zip")
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
         for f in pages: z.write(os.path.join(d, f), f)
-    print(f"已压缩网页：{os.path.relpath(path, HERE)}。请把它发给使用者：下载、解压后双击 .html 用浏览器打开。")
+    print(f"已压缩网页：{os.path.relpath(path, HERE)}。请把它也发给使用者：下载、解压，覆盖上次的同名文件（同一个文件夹），再双击 .html 用浏览器打开——"
+          "学习记录跟着文件位置走，换了位置或文件名要先在旧网页“导出完整备份”，再在新网页“从备份恢复”。")
 
 def check(z):
     names = [i.filename for i in z.infolist() if not i.is_dir()]

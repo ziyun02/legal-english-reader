@@ -12,7 +12,7 @@
 4. 不要改网页代码（`app.js`、`shell.html`、`build.py`、`base.css`、`site.css`、`web/`、`tools/`）。生成器报错时改内容，不改生成器；确实是框架的问题，告诉使用者，记进 `进度.md` 的“已知问题”。
 5. 段落编号一旦用了就不改（学习记录按编号保存）。课号 0 和 100 不能用。
 6. **不要 git commit、git push，也不要建议使用者推送到任何仓库。** 这个框架的原仓库只有作者能改；使用者做的讲义只留在自己电脑上，或者用进度包（`tools/pack.py`）带走。`sources/` 里的课本、课件、作业、答案只供使用者自己学习，不要放到任何公开的地方。
-7. 每做完一步就更新 `进度.md`。在云端对话（如 claude.ai）里做时，每做完一个部分，运行 `python3 tools/pack.py` 把进度包发给使用者；本地工具不用。
+7. 每做完一步就更新 `进度.md`。每做完一个部分，都把当前的网页交给使用者看：本地工具告诉他 `dist/` 里的文件位置；云端对话（如 claude.ai）运行 `python3 tools/pack.py`，把生成的进度包和网页 zip 都发给他。
 8. 一课全部做完，按制作手册第五章检查，把 `dist/` 里的网页文件交给使用者，并列出待核清单和已知问题。
 
 ## 常用命令
@@ -24,7 +24,7 @@ python3 tools/verbatim.py 3                                 # 逐字核对
 python3 tools/rebalance_keys.py content/l3_4.py             # 选择题正确答案集中在一个字母时，自动分散
 python3 tools/new_lesson.py 3 --bank                        # 各部分做完后生成题库文件
 python3 tools/facts.py 3                                    # 列出还没注明来源、也没写“待核”的法条与日期说法
-python3 tools/pack.py                                       # 云端：打进度包；python3 tools/pack.py 进度包-….zip 恢复
+python3 tools/pack.py                                       # 云端：打进度包并压缩网页；python3 tools/pack.py 进度包-….zip 恢复
 python3 tools/pack.py --web                                 # 云端交付：把网页压成 zip 发给使用者
 ```
 
