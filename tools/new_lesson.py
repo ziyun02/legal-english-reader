@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""给一课搭架子：python3 tools/new_lesson.py 课号 "英文标题" "中文标题" [--shown 显示的课号] [--text-parts 2] [--no-case]
+"""给一课搭架子：python3 tools/new_lesson.py 课号 "英文标题" "中文标题" [--shown 显示的课号] [--text-parts 2] [--case-parts 1] [--no-hw]
                      python3 tools/new_lesson.py 课号 --bank          （各部分做完后，再生成题库的空白文件）
 
 做的事：
@@ -113,13 +113,18 @@ TRANS = []
 QA = []
 '''
 
-def parts_for(no, text_parts, case):
-    P = []
-    names = ["正文"] if text_parts == 1 else ["正文（上）", "正文（下）"] if text_parts == 2 else [f"正文（{'一二三四五'[i]}）" for i in range(text_parts)]
-    for nm in names: P.append((nm, None, READ, "l100_1"))
-    if case: P.append(("判例精读", None, CASE, "l100_3"))
-    P += [("阅读与练习", "practice", PRACTICE, "l100_4"), ("翻译与写作", "tw", TW, "l100_5"),
-          ("术语与复习", "review", REVIEW, "l100_6"), ("课后作业", "hw", HW, "l100_7")]
+def split_names(base, k):
+    if k == 1: return [base]
+    if k == 2: return [base + "（上）", base + "（下）"]
+    if k == 3: return [base + "（上）", base + "（中）", base + "（下）"]
+    return [base + f"（{'一二三四五六七八九'[i]}）" for i in range(k)]
+
+def parts_for(no, text_parts, case_parts, hw):
+    P = [(nm, None, READ, "l100_1", False) for nm in split_names("正文", text_parts)]
+    P += [(nm, None, CASE, "l100_3", True) for nm in split_names("判例精读", case_parts)]
+    P += [("阅读与练习", "practice", PRACTICE, "l100_4", False), ("翻译与写作", "tw", TW, "l100_5", False),
+          ("术语与复习", "review", REVIEW, "l100_6", False)]
+    if hw: P.append(("课后作业", "hw", HW, "l100_7", False))
     return P
 
 def main():
@@ -129,7 +134,9 @@ def main():
     ap.add_argument("zh", nargs="?", default="")
     ap.add_argument("--shown", default=None, help="页面上显示的课号（默认就是课号）")
     ap.add_argument("--text-parts", type=int, default=2, help="正文分几个部分（默认 2：上、下）")
-    ap.add_argument("--no-case", action="store_true", help="这一课没有判例精读")
+    ap.add_argument("--case-parts", type=int, default=1, help="判例精读分几个部分（默认 1；0 表示没有判例）")
+    ap.add_argument("--no-case", action="store_true", help="这一课没有判例精读（同 --case-parts 0）")
+    ap.add_argument("--no-hw", action="store_true", help="这一课没有课后作业，不设作业部分")
     ap.add_argument("--bank", action="store_true", help="只生成题库空白文件 content/l{课号}_bank.py")
     a = ap.parse_args()
     no = a.no
@@ -144,13 +151,14 @@ def main():
     if re.search(rf'"no":\s*{no}\b', course): sys.exit(f"course.py 里已经有第 {no} 课了，没有改动。")
     made, n = [], 0
     entries = []
-    for i, (title, kind, body, sample) in enumerate(parts_for(no, a.text_parts, not a.no_case), 1):
+    if not (1 <= a.text_parts <= 9) or not (0 <= a.case_parts <= 9): sys.exit("--text-parts 取 1–9，--case-parts 取 0–9。")
+    for i, (title, kind, body, sample, is_case) in enumerate(parts_for(no, a.text_parts, 0 if a.no_case else a.case_parts, not a.no_hw), 1):
         mod = f"l{no}_{i}"
         f = os.path.join(C, mod + ".py")
         if not os.path.exists(f):
             open(f, "w", encoding="utf-8").write(HEAD.format(no=no, title=title, note="（空白文件，由 tools/new_lesson.py 生成）", sample=sample) + body.replace("{NN}", f"{no:02d}").replace("{no}", str(no)))
             made.append(f)
-        k = f', "kind": "{kind}"' if kind else ""
+        k = (f', "kind": "{kind}"' if kind else "") + (', "case": True' if is_case else "")
         entries.append(f'         {{"id": "l{no}-{i}", "title": "{title}", "sub": "", "status": "planned", "content": "{mod}"{k}}},')
     shown = f', "shown": "{a.shown}"' if a.shown else ""
     block = (f'    # 第 {no} 课：由 tools/new_lesson.py 生成。各部分做好后把 status 改成 "ready"，补上 "range"、"file"、"paras"（见 docs/制作手册.md）。\n'

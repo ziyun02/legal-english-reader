@@ -38,6 +38,9 @@ def mark(s):
     return out
 
 PEEK_LESSON = [1]
+def is_case(p):
+    """判例精读部分：标题以“判例”开头（如“判例精读（上）”），或部分里写了 "case": True。其中段落自动收录的术语带 case 标签。"""
+    return bool(p.get("case")) or str(p.get("title", "")).startswith("判例")
 def en(s):
     s = re.sub(r"«(.+?)»", r'<span class="en">\1</span>', s)
     return re.sub(r"\[¶(\d+)\]", lambda m: f'<a class="pk-link" href="#" data-peek="{PEEK_LESSON[0]}|{m.group(1)}" title="在旁边打开这一段正文">¶{m.group(1)}</a>', s)
@@ -228,10 +231,19 @@ def sec_head(pid, S, extra=""):
     <p class="intro">{S["intro"]}</p>{extra}
   </header>'''
 
+def key_skew(where, qs, mod):
+    """网页不打乱选项：一组选择题里正确答案过多落在同一个字母上，做题的人会发现规律。只提示，不报错。"""
+    ks = [q.get("key") for q in qs if isinstance(q.get("key"), str) and len(q.get("key")) == 1 and q.get("opts")]
+    if len(ks) < 5: return
+    top = max(set(ks), key=ks.count)
+    if ks.count(top) / len(ks) > 0.6:
+        print(f"提示：{where} 共 {len(ks)} 道选择题，{ks.count(top)} 道的答案是 {top}。可运行 python3 tools/rebalance_keys.py content/{mod.__name__}.py 自动分散（同时改选项释义和解析里的字母）。")
+
 def practice_fragment(L, part, mod):
     pid, no = part["id"], L["no"]
     PEEK_LESSON[0] = no
     secs, toc, sets = [], [], {}
+    for S in mod.SETS: key_skew(f"{part['id']} {S.get('short') or S['id']}", S.get("items") or S.get("qs") or [], mod)
     for S in mod.SETS:
         sid, setid = S["id"], f"l{no}-{S['id']}"
         anchor = f"{pid}-{sid}"
@@ -459,7 +471,7 @@ def build_bank(L):
         return {"key": f"l{no}-{k}", "n": 0, "label": B.EXTRA[k]["label"] if k in B.EXTRA and src is B.EXTRA else LBL["lt"], "html": html.escape(src[k]["en"] if isinstance(src[k], dict) else src[k]), "text": src[k]["en"] if isinstance(src[k], dict) else src[k], "quote": False}
     role = {}  # 段落所在部分决定自动收录术语的标签：判例 case、术语与复习 lt、课后作业 hw
     for p in L["parts"]:
-        r = "case" if p.get("title") == "判例精读" else "lt" if p.get("kind") == "review" else "hw" if p.get("kind") == "hw" else ""
+        r = "case" if is_case(p) else "lt" if p.get("kind") == "review" else "hw" if p.get("kind") == "hw" else ""
         for n in p.get("paras", []): role[n] = r
     terms, seen = [], set()
     for en_, zh, alt, src, lv, tags, tip in B.TERMS:
@@ -553,6 +565,9 @@ def review_fragment(L, part, mod):
     for n, x in P.items(): textmap[n] = plain(x["en"])
     # 一
     lt = []
+    # 术语解说的课本原文：复习部分的模块里有 LT 就用它，没有就自动读 content/l{N}_lt.py（不必在复习文件里手写 import）
+    _ltf = os.path.join(HERE, "content", f"l{no}_lt.py")
+    LTX = getattr(mod, "LT", None) or (importlib.import_module(f"l{no}_lt").LT if os.path.exists(_ltf) else {})
     for T in mod.LT_TERMS:
         body = ""
         for j, blk in enumerate(T["blocks"], 1):
@@ -570,22 +585,29 @@ def review_fragment(L, part, mod):
             elif kind == "t":
                 key = f"l{no}-{ref}"
                 body += (f'<div class="lt-src" id="{key}" data-blk="{key}" data-label="{LBL["lt"]} {T["no"]}"><span class="lt-lab">课本原文</span>'
-                         f'<p class="lt-txt" data-hl="{key}" data-n="0" data-label="{LBL["lt"]} {T["no"]}">{E(mod.LT[ref])}</p></div>')
+                         f'<p class="lt-txt" data-hl="{key}" data-n="0" data-label="{LBL["lt"]} {T["no"]}">{E(LTX[ref])}</p></div>')
             else:
                 body += para(no, P[ref])
         ppt = ""
-        for kind, title, data in T.get("ppt", []):
+        for fig in T.get("ppt", []):
+            # 整理图表：("table", 标题, [(左, 右)])；("table3", 标题, [(a, b, c)], [表头三项])；("path", 标题, [步骤])；("mind", 标题, [分支], (中心, 小字))
+            # 最后一项可省：table3 默认表头“标准 / 类型 / 例子”，mind 默认以标题作中心。格子里可以写 «英文» 和 [¶N]。
+            kind, title, data = fig[:3]; opt = fig[3] if len(fig) > 3 else None
             if kind == "table":
-                rows = "".join(f'<tr><th class="en">{a}</th><td>{b}</td></tr>' for a, b in data)
+                rows = "".join(f'<tr><th class="en">{en(a)}</th><td>{en(b)}</td></tr>' for a, b in data)
                 ppt += f'<figure class="ppt"><figcaption>{title}</figcaption><table class="ppt-t">{rows}</table></figure>'
             elif kind == "table3":
-                rows = "".join(f'<tr><th>{a}</th><td>{b}</td><td>{c}</td></tr>' for a, b, c in data)
-                ppt += f'<figure class="ppt"><figcaption>{title}</figcaption><div class="glos-wrap"><table class="ppt-t t3"><thead><tr><th>标准</th><th>类型</th><th>例子</th></tr></thead><tbody>{rows}</tbody></table></div></figure>'
+                hd = "".join(f"<th>{x}</th>" for x in (opt or ("标准", "类型", "例子")))
+                rows = "".join(f'<tr><th>{en(a)}</th><td>{en(b)}</td><td>{en(c)}</td></tr>' for a, b, c in data)
+                ppt += f'<figure class="ppt"><figcaption>{title}</figcaption><div class="glos-wrap"><table class="ppt-t t3"><thead><tr>{hd}</tr></thead><tbody>{rows}</tbody></table></div></figure>'
             elif kind == "path":
-                ppt += f'<figure class="ppt"><figcaption>{title}</figcaption><ol class="ppt-path">' + "".join(f"<li>{x}</li>" for x in data) + "</ol></figure>"
+                ppt += f'<figure class="ppt"><figcaption>{title}</figcaption><ol class="ppt-path">' + "".join(f"<li>{en(x)}</li>" for x in data) + "</ol></figure>"
             elif kind == "mind":
-                ppt += (f'<figure class="ppt"><figcaption>{title}</figcaption><div class="ppt-mind"><div class="pm-c"><span class="en">legislative intent</span><small>法律含糊或有歧义时</small></div><ul>'
-                        + "".join(f"<li>{x}</li>" for x in data) + "</ul></div></figure>")
+                c, small = (opt if isinstance(opt, (list, tuple)) else (opt or title, ""))
+                ppt += (f'<figure class="ppt"><figcaption>{title}</figcaption><div class="ppt-mind"><div class="pm-c"><span class="en">{en(c)}</span>' + (f"<small>{small}</small>" if small else "") + "</div><ul>"
+                        + "".join(f"<li>{en(x)}</li>" for x in data) + "</ul></div></figure>")
+            else:
+                raise AssertionError(f"整理图表类型只能是 table / table3 / path / mind：{kind}")
         notes = "".join(note(k, b) for k, b in T["notes"])
         lt.append(f'<section class="lt-term" id="{pid}-lt{T["no"]}"><h3><span class="mono">{T["no"]}</span><span class="en">{T["en"]}</span><span class="lt-zh">{T["zh"]}</span></h3>'
                   f'{body}{ppt}<div class="lt-notes"><p class="lt-lab">讲解</p>{notes}</div></section>')
@@ -607,6 +629,7 @@ def review_fragment(L, part, mod):
     sec3 = (f'<section class="part" id="{pid}-cmp">' + head(RV["cmp_kicker"], RV["cmp_h"], RV["cmp_intro"]) + f'{grid}</section>')
     # 四
     items, qn, sets = "", 0, {}
+    key_skew(f"{part['id']} 易混词小测", [q for g in mod.CONFUSE for q in g["qs"]], mod)
     for g in mod.CONFUSE:
         rows = "".join(f'<tr><th class="en">{w}</th><td>{en(d)}</td></tr>' for w, d in g["words"])
         exs = ""
@@ -653,6 +676,7 @@ CN_NUM = "一二三四五六七八九十"
 def hw_fragment(L, part, mod):
     no, pid = L["no"], part["id"]
     PEEK_LESSON[0] = no
+    key_skew(f"{part['id']} 选择题", getattr(mod, "MC", []) or [], mod)
     P = {p["n"]: p for p in mod.PARAS}
     raw = {}
     for p in L["parts"]:
@@ -791,4 +815,5 @@ def pack(index_html):
     open(path, "w", encoding="utf-8").write(html_)
     print(f"dist: {path}  {os.path.getsize(path) / 1e6:.1f} MB，内含 {len(files)} 个文件")
 
-main()
+if __name__ == "__main__":
+    main()

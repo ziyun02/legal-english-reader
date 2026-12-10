@@ -245,9 +245,9 @@ CONFUSE = [
         ("physical", "物理的、实物的：physical evidence 物证、physical form 物理形态"),
     ], ex=[(57, "a discrete thing that possesses physical form"), (62, "the destruction of tangible objects")],
     qs=[
-        dict(q="Patents, copyrights and debts are examples of ___ property.", opts=["intangible", "tangible", "physical", "real"], key="A",
+        dict(q="Patents, copyrights and debts are examples of ___ property.", opts=["real", "tangible", "physical", "intangible"], key="D",
              ex="专利、著作权、债权没有物理形态，是无形财产 «intangible property»。«real property» 是不动产（土地、房屋），与 personal property（动产）相对。"),
-        dict(q="The ordinary meaning of “tangible object” is “a discrete thing that possesses ___ form.”", opts=["physical", "intangible", "formal", "legal"], key="A",
+        dict(q="The ordinary meaning of “tangible object” is “a discrete thing that possesses ___ form.”", opts=["legal", "intangible", "formal", "physical"], key="D",
              ex="判例精读 [¶57] 引用的定义：具有物理形态的独立物品。tangible 的核心就是 physical form。"),
     ]),
     dict(title="record / document / file / entry", words=[
@@ -272,7 +272,7 @@ CONFUSE = [
     qs=[
         dict(q="Tossing undersized fish overboard so that inspectors cannot find them is best described as an attempt to ___ evidence.", opts=["destroy or conceal", "falsify", "mutilate", "forge"], key="A",
              ex="把鱼扔进海里，使证据灭失或无法找到，属于毁灭或隐匿。falsify、forge 指使内容虚假，用于鱼不通——这正是相对多数意见和协同意见的论点（[¶36]、[¶51]）。"),
-        dict(q="Under Article 307 of China’s Criminal Law, whoever helps any of the parties destroy or ___ evidence may be punished.", opts=["forge", "forget", "forgive", "forgo"], key="A",
+        dict(q="Under Article 307 of China’s Criminal Law, whoever helps any of the parties destroy or ___ evidence may be punished.", opts=["forget", "forge", "forgive", "forgo"], key="B",
              ex="汉译英 [¶79] 官方英译：«destroy or forge evidence»。其余三个是形近词：forget（忘记）、forgive（原谅）、forgo（放弃）。"),
     ]),
     dict(title="statute / act / code / law", words=[
@@ -282,9 +282,9 @@ CONFUSE = [
         ("law", "法律（总称）；一部法律"),
     ], ex=[(40, "a general spoliation statute"), (33, "passed in proximity as part of the same Act")],
     qs=[
-        dict(q="Section 1519 was enacted as part of the Sarbanes-Oxley ___ of 2002.", opts=["Act", "Code", "Bill", "Report"], key="A",
+        dict(q="Section 1519 was enacted as part of the Sarbanes-Oxley ___ of 2002.", opts=["Report", "Code", "Bill", "Act"], key="D",
              ex="单行法的名称用 Act：the Sarbanes-Oxley Act of 2002。它的条文后来被编入 the United States Code（《美国法典》）。Bill 是尚未通过的法案。"),
-        dict(q="Federal criminal laws are compiled by subject in Title 18 of the United States ___.", opts=["Code", "Act", "Statutes at Large", "Reports"], key="A",
+        dict(q="Federal criminal laws are compiled by subject in Title 18 of the United States ___.", opts=["Statutes at Large", "Act", "Code", "Reports"], key="C",
              ex="按主题编排的是 Code（法典）；Statutes at Large 按通过时间编排；Reports 是判例汇编。参看翻译与写作导读。"),
     ]),
     dict(title="ambiguous / vague / broad", words=[
@@ -293,9 +293,9 @@ CONFUSE = [
         ("broad", "宽泛的：适用范围大，但含义可以是清楚的"),
     ], ex=[(64, "as though breadth were equivalent to ambiguity")],
     qs=[
-        dict(q="Justice Kagan argued that §1519 is very ___ but also very clear.", opts=["broad", "ambiguous", "vague", "ambivalent"], key="A",
+        dict(q="Justice Kagan argued that §1519 is very ___ but also very clear.", opts=["ambiguous", "broad", "vague", "ambivalent"], key="B",
              ex="判例精读 [¶64]：«Section 1519 is very broad. It is also very clear.» 宽泛不等于含糊。ambivalent 是“（态度）矛盾的”，不用来形容法律用语。"),
-        dict(q="A criminal statute so ___ that ordinary people cannot tell what it prohibits may be void under the Due Process Clause.", opts=["vague", "broad", "narrow", "lenient"], key="A",
+        dict(q="A criminal statute so ___ that ordinary people cannot tell what it prohibits may be void under the Due Process Clause.", opts=["narrow", "broad", "vague", "lenient"], key="C",
              ex="«void for vagueness»（因含糊而无效）是美国宪法上的规则。broad 的法律未必无效，只要范围清楚。"),
     ]),
     dict(title="affirm / reverse / vacate / remand", words=[
@@ -305,9 +305,9 @@ CONFUSE = [
         ("remand", "发回（下级法院重审）"),
     ], ex=[(46, "is therefore reversed, and the case is remanded for further proceedings"), (56, "affirm the judgment below")],
     qs=[
-        dict(q="Justice Kagan would have ___ the Eleventh Circuit’s judgment upholding Yates’s conviction.", opts=["affirmed", "reversed", "remanded", "vacated"], key="A",
+        dict(q="Justice Kagan would have ___ the Eleventh Circuit’s judgment upholding Yates’s conviction.", opts=["reversed", "affirmed", "remanded", "vacated"], key="B",
              ex="反对意见认为原判正确，所以会“维持”原判：«I would … affirm the judgment below»（判例精读 [¶56]）。"),
-        dict(q="The judgment of the Court of Appeals is ___, and the case is remanded for further proceedings.", opts=["reversed", "affirmed", "remanded", "dismissed"], key="A",
+        dict(q="The judgment of the Court of Appeals is ___, and the case is remanded for further proceedings.", opts=["remanded", "affirmed", "reversed", "dismissed"], key="C",
              ex="正文 [¶46]：«reversed, and the case is remanded»（推翻并发回）。维持原判就不会发回。"),
     ]),
     dict(title="majority / plurality / concurring / dissenting", words=[
@@ -317,7 +317,7 @@ CONFUSE = [
         ("dissenting opinion", "反对意见：不同意结果"),
     ], ex=[(56, "The concurring opinion similarly, if more vaguely, contends")],
     qs=[
-        dict(q="Justice Ginsburg’s opinion in Yates, joined by three other Justices, is a ___ opinion.", opts=["plurality", "majority", "dissenting", "per curiam"], key="A",
+        dict(q="Justice Ginsburg’s opinion in Yates, joined by three other Justices, is a ___ opinion.", opts=["per curiam", "majority", "dissenting", "plurality"], key="D",
              ex="4 票不过半数（共 9 位大法官），但在支持结果的意见中人数最多，所以是 plurality opinion。判决结果 5 票，是加上了 Alito 的协同意见。"),
         dict(q="Justice Alito agreed with the result but not with all of the plurality’s reasoning, so he wrote an opinion ___.", opts=["concurring in the judgment", "dissenting", "for the Court", "per curiam"], key="A",
              ex="只同意判决结果、不同意理由的意见，标题写作 «concurring in the judgment»（参看术语解说第 7 条）。"),
@@ -329,7 +329,7 @@ CONFUSE = [
     qs=[
         dict(q="Section 1519 does not ___ any minimum sentence; it sets only a maximum of 20 years.", opts=["prescribe", "proscribe", "prohibit", "describe"], key="A",
              ex="“规定”最低刑用 prescribe（[¶67] «prescribed minimum»）。proscribe 是“禁止”，意思几乎相反。"),
-        dict(q="Making a false entry in a record is one of the actions §1519 ___.", opts=["proscribes", "prescribes", "describes", "subscribes"], key="A",
+        dict(q="Making a false entry in a record is one of the actions §1519 ___.", opts=["prescribes", "proscribes", "describes", "subscribes"], key="B",
              ex="法律“禁止”的行为：proscribe（[¶36]）。"),
     ]),
     dict(title="construe / construct; construction / interpretation", words=[
@@ -339,7 +339,7 @@ CONFUSE = [
         ("interpretation", "解释（一般用语）"),
     ], ex=[(47, "traditional tools of statutory construction")],
     qs=[
-        dict(q="Courts generally ___ criminal statutes narrowly when their meaning is uncertain.", opts=["construe", "construct", "constrain", "consult"], key="A",
+        dict(q="Courts generally ___ criminal statutes narrowly when their meaning is uncertain.", opts=["constrain", "construct", "construe", "consult"], key="C",
              ex="“解释”法律用 construe；construct 是建造。statutory construction = statutory interpretation（判例精读 [¶47]、阅读与练习词汇二第 8 题）。"),
         dict(q="“Canons of ___” such as noscitur a sociis help courts determine the meaning of statutory words.", opts=["construction", "constriction", "construct", "consternation"], key="A",
              ex="«canons of construction»（解释准则）是固定说法。"),
@@ -350,9 +350,9 @@ CONFUSE = [
         ("reasoning / rationale", "判决理由"),
     ], ex=[(69, "and even in dicta")],
     qs=[
-        dict(q="The ___ of Yates is that a “tangible object” within §1519 is one used to record or preserve information.", opts=["holding", "dictum", "dissent", "caption"], key="A",
+        dict(q="The ___ of Yates is that a “tangible object” within §1519 is one used to record or preserve information.", opts=["caption", "dictum", "dissent", "holding"], key="D",
              ex="对争点的裁判结论是 holding（正文 [¶7]、[¶46]）。dictum 是附带意见，没有约束力。"),
-        dict(q="Justice Kagan said judges may criticize a statute in lectures, in law review articles, and even in ___.", opts=["dicta", "holdings", "statutes", "verdicts"], key="A",
+        dict(q="Justice Kagan said judges may criticize a statute in lectures, in law review articles, and even in ___.", opts=["holdings", "dicta", "statutes", "verdicts"], key="B",
              ex="判例精读 [¶69]：«and even in dicta»。法官可以在附带意见里批评法律，因为附带意见不影响案件结果。"),
     ]),
     dict(title="evidence / proof / testimony", words=[
@@ -361,9 +361,9 @@ CONFUSE = [
         ("testimony", "证言（不可数）：give testimony 作证、false testimony 伪证"),
     ], ex=[(59, "destroying evidence is destroying evidence")],
     qs=[
-        dict(q="Whoever instigates another person to give false ___ shall be punished under Article 307.", opts=["testimony", "evidence", "proof", "witness"], key="A",
+        dict(q="Whoever instigates another person to give false ___ shall be punished under Article 307.", opts=["evidence", "testimony", "proof", "witness"], key="B",
              ex="汉译英 [¶78] 官方英译：«give false testimony»（作伪证）。testimony 是证人的陈述；evidence 是各种证据的总称。"),
-        dict(q="The fisherman threw away the physical ___ before the inspectors returned.", opts=["evidence", "evidences", "proof", "testimony"], key="A",
+        dict(q="The fisherman threw away the physical ___ before the inspectors returned.", opts=["proof", "evidences", "evidence", "testimony"], key="C",
              ex="evidence 不可数，没有 evidences 这种形式（有的非官方《刑法》英译本就写成了 evidences）。physical evidence 是“物证”。"),
     ]),
 ]

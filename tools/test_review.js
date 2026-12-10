@@ -41,7 +41,7 @@ const mock = `(() => {
   ok((await P.locator('.cmp dt').first().textContent()) === '本案中的用法', '对照卡片用本课的栏目名');
   ok(await P.locator('.yh-g').count() === 11 && await P.locator(S + '-yh .qz').count() === 22, '易混词 11 组 22 题');
   const q1 = P.locator(S + '-yh .qz').first();
-  await q1.locator('.opt[data-o="A"]').click(); await P.waitForTimeout(400);
+  await q1.locator('.opt[data-o="' + (await q1.getAttribute('data-key')) + '"]').click(); await P.waitForTimeout(400);
   ok((await q1.locator('.verdict').textContent()).includes('答对了'), '易混词即时判分');
   const quiz = await P.evaluate(() => localStorage.getItem('ler-demo-quiz') || '');
   ok(/l100-yh/.test(quiz), '易混词作答记在 l100-yh 名下');

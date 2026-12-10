@@ -8,3 +8,5 @@ sources/*
 node_modules/
 __pycache__/
 *.pyc
+进度包-*.zip
+.pack-backup/

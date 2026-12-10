@@ -55,20 +55,24 @@ const dbOf = (pg) => pg.evaluate(() => JSON.parse(sessionStorage.getItem('__db')
   ok(foot.includes('讲义自编') && !foot.includes('课后练习'), '页脚说明题目自编（内容文件里的 FOOT）');
 
   console.log('词汇（即时判分）');
-  await A.locator(P + '-v1 .qz[data-q="1"] .opt[data-o="A"]').click(); await A.waitForTimeout(300);
-  ok((await A.locator(P + '-v1 .qz[data-q="1"] .verdict').textContent()).includes('答对了'), 'Part One 第 1 题选 A 判为答对');
+  const k1 = await A.locator(P + '-v1 .qz[data-q="1"]').getAttribute('data-key');
+  await A.locator(P + '-v1 .qz[data-q="1"] .opt[data-o="' + k1 + '"]').click(); await A.waitForTimeout(300);
+  ok((await A.locator(P + '-v1 .qz[data-q="1"] .verdict').textContent()).includes('答对了'), 'Part One 第 1 题选正确答案（' + k1 + '）判为答对');
   ok(await A.locator(P + '-v1 .qz[data-q="1"] .qx').isVisible(), '答后显示解析');
   ok(await A.locator(P + '-v1 .qz[data-q="1"] .glos tbody tr').count() === 5, '选项速览 5 行');
-  await A.locator(P + '-v2 .qz[data-q="5"] .opt[data-o="A"]').click(); await A.waitForTimeout(300);
+  const o5 = await A.$$eval(P + '-v2 .qz[data-q="5"] .opt', els => els.find(e => e.textContent.includes('prescribes')).dataset.o);
+  await A.locator(P + '-v2 .qz[data-q="5"] .opt[data-o="' + o5 + '"]').click(); await A.waitForTimeout(300);
   ok(!(await A.locator(P + '-v2 .qz[data-q="5"] .verdict').textContent()).includes('答对了'), 'Part Two 第 5 题选 prescribes 判为答错');
   ok((await A.locator(P + '-v2 .qz[data-q="5"] .qx').textContent()).includes('prescribe'), '解析讲到 proscribe / prescribe 易混');
 
   console.log('完形填空');
   const keys = await A.$$eval(P + '-cz .blank', els => els.map(e => e.dataset.key));
-  ok(keys.every(k => k === 'A'), '空格答案已写入（' + keys.length + ' 个）');
+  ok(keys.length === 15 && keys.every(k => /^[A-E]$/.test(k)) && new Set(keys).size >= 4, '空格答案已写入，且分散在各个选项（' + keys.join('') + '）');
   for (let q = 1; q <= 15; q++) {
     await A.locator(`#l100-cz-b${q}`).click(); await A.waitForTimeout(80);
-    await A.locator('#qpop .qp-o').nth(q === 2 ? 1 : 0).click();   // 第 2 空故意选错（collision）
+    const opts = (await A.locator(`#l100-cz-b${q}`).getAttribute('data-opts')).split('|');
+    const pick = q === 2 ? opts.indexOf('collision') : 'ABCDE'.indexOf(keys[q - 1]);   // 第 2 空故意选错（collision）
+    await A.locator('#qpop .qp-o').nth(pick).click();
     await A.waitForTimeout(60);
   }
   const filled = await A.locator(P + '-cz .blank.filled').count();
