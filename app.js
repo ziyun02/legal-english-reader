@@ -37,7 +37,7 @@
   var QP = EX.qa.pts, TP = EX.trans.pts;   // 问答、段落翻译每题满分
   var QR = { points: Math.round(QP * 0.6 * 2) / 2, evidence: Math.round(QP * 0.2 * 2) / 2 }; QR.language = QP - QR.points - QR.evidence; // 问答评分：要点、课文依据、英文表达 3:1:1
   function LN(no) { if (Number(no) === 0) return "临时精读"; var L = lessonByNo(no); return CO.lessonLabel.replace("{no}", L && L.shown != null ? L.shown : no); } // shown：页面上显示的课号（示范课内部是 100，显示为 0）
-  function allN() { var n = LESSONS.filter(function (L) { return !!L.bank; }).length; return n > 1 ? n + " 课" : "各课"; }
+  function allN() { var n = examLessons().length; return n > 1 ? n + " 课" : "各课"; }
   var LESSONS = CAT.lessons, LMAP = {}, PMAP = {}, LORDER = {};
   LESSONS.forEach(function (L, i) {
     LMAP[L.id] = L; LORDER[L.no] = i;
@@ -2551,7 +2551,7 @@
   }
   function testById(id) { for (var i = 0; i < TESTS.length; i++) if (TESTS[i].id === id) return TESTS[i]; return null; }
   function bankLessons() { return LESSONS.filter(function (L) { return !!L.bank; }); }
-  // 模拟测（含专项练习、纸质试卷）的抽题范围：有题库、且没标 offExam 的课（示范课标了 offExam，只做单元测）；
+  // 模拟测（含专项练习、纸质试卷）与术语总复习的范围：有题库、且没标 offExam 的课（示范课标了 offExam，只做单元测）；
   // 除示范课外还没有任何题库时，退回到全部有题库的课，好让刚开始用的人也能试模拟测。
   function examLessons() { var b = bankLessons(), e = b.filter(function (L) { return !L.offExam; }); return e.length ? e : b; }
   function loadBank(L) {
@@ -3155,13 +3155,13 @@
     if (f === "hw" || f === "ppt" || f === "lt" || f === "case") return tg.indexOf(" " + f + " ") >= 0;
     if (f === "hwppt") return /\s(hw|ppt)\s/.test(tg);
     if (f === "todo") return !c || c.b < 2;
-    if (f === "wrong") { var w = {}; wrongList(GL.all ? bankLessons().map(function (x) { return x.no; }) : [GL.no]).forEach(function (s) { if (s.type === "term") w[s.lesson + "|" + s.id] = 1; }); return !!w[tL(t) + "|" + t.id]; }
+    if (f === "wrong") { var w = {}; wrongList(GL.all ? examLessons().map(function (x) { return x.no; }) : [GL.no]).forEach(function (s) { if (s.type === "term") w[s.lesson + "|" + s.id] = 1; }); return !!w[tL(t) + "|" + t.id]; }
     return true;
   }
   function initGloss(box) {
     var all = box.dataset.gloss === "all", no = all ? 0 : Number(box.dataset.gloss), L = lessonByNo(no);
     GL.no = no; GL.all = all; GL.lf = 0; GL.deck = null; GL.res = null;
-    var ld = all ? Promise.all(bankLessons().map(function (x) { return loadBank(x); })).then(function (bs) {
+    var ld = all ? Promise.all(examLessons().map(function (x) { return loadBank(x); })).then(function (bs) {
       var m = { terms: [], map: {} };
       bs.forEach(function (b) { b.terms.forEach(function (x) { m.terms.push(x); m.map[x.L + "|" + x.id] = x; }); });
       return m;
@@ -3193,7 +3193,7 @@
       el.innerHTML = "<div class=\"gl-bar\"><input type=\"search\" id=\"gl-q\" placeholder=\"搜索英文或中文\" aria-label=\"搜索术语\">" +
         "<select id=\"gl-sort\" aria-label=\"排序\"><option value=\"src\">按课文顺序</option><option value=\"az\">按字母</option></select>" +
         "<label class=\"gl-hide\"><input type=\"checkbox\" id=\"gl-hide\"> 遮住中文自测</label></div>" +
-        (GL.all ? "<div class=\"gl-chips gl-lchips\">" + [0].concat(bankLessons().map(function (x) { return x.no; })).map(function (n) { return "<button type=\"button\" class=\"chip2\" data-lf=\"" + n + "\">" + (n ? "" + LN(n) : "" + allN() + "") + "</button>"; }).join("") + "</div>" : "") +
+        (GL.all ? "<div class=\"gl-chips gl-lchips\">" + [0].concat(examLessons().map(function (x) { return x.no; })).map(function (n) { return "<button type=\"button\" class=\"chip2\" data-lf=\"" + n + "\">" + (n ? "" + LN(n) : "" + allN() + "") + "</button>"; }).join("") + "</div>" : "") +
         "<div class=\"gl-chips\" id=\"gl-chips\">" + GLF.map(function (f) { return "<button type=\"button\" class=\"chip2\" data-f=\"" + f[0] + "\">" + f[1] + "</button>"; }).join("") + "</div>" +
         "<p class=\"gl-cnt\" id=\"gl-cnt\"></p><ol class=\"gl-rows\" id=\"gl-rows\"></ol>";
       $("gl-q").addEventListener("input", function () { GL.q = $("gl-q").value.trim().toLowerCase(); glRows(); });
@@ -3598,7 +3598,7 @@
   function showGlossAll() {
     stopTick(); showView("test"); CUR.lesson = null; CUR.part = null; TCUR = null; PARAS = {};
     crumbs([{ text: "" + XN + "模拟测", href: "#mock" }, { text: "" + allN() + "术语总复习" }]);
-    $("test-head").innerHTML = "<p class=\"eyebrow\">" + CO.title + " · " + XN + "复习</p><h1>" + allN() + "术语总复习</h1><p class=\"zh-title\">" + bankLessons().map(function (x) { return "" + LN(x.no); }).join("、") + " 的术语表与闪卡</p>";
+    $("test-head").innerHTML = "<p class=\"eyebrow\">" + CO.title + " · " + XN + "复习</p><h1>" + allN() + "术语总复习</h1><p class=\"zh-title\">" + examLessons().map(function (x) { return "" + LN(x.no); }).join("、") + " 的术语表与闪卡</p>";
     var body = $("test-body"); body.classList.remove("t-exam");
     body.innerHTML = "<p class=\"t-note\">" + XN + "第一题是术语英译汉。这里把" + allN() + "题库里的全部术语合在一起；闪卡进度与各课“术语与复习”里的术语表共用，左边圆点表示掌握程度。</p><div class=\"gl-app\" id=\"gl-app\" data-gloss=\"all\"><p class=\"load-msg\">正在加载术语……</p></div>";
     initGloss($("gl-app"));
