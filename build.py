@@ -454,9 +454,13 @@ def tw_fragment(L, part, mod):
 
 
 # ---------------------------------------------------------------- 题库（单元测 / 模拟测）
+TAGW = {"hw": 3, "ppt": 3, "case": 0.5, "lt": 1, "other": 1}
+TAGW.update(COURSE.get("exam", {}).get("weights", {}))
 def tagw(tags):
+    """抽题权重，见 course.py 的 exam.weights：作业原题、课堂重点取其中较大的；否则看判例、术语解说；都没有算其他。"""
     t = tags.split()
-    return 3 if ("hw" in t or "ppt" in t) else 0.5 if "case" in t else 1
+    top = [TAGW[k] for k in ("hw", "ppt") if k in t]
+    return max(top) if top else TAGW["case"] if "case" in t else TAGW["lt"] if "lt" in t else TAGW["other"]
 def slug(s): return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")[:48]
 def nq(s): return re.sub(r"\s+", " ", s.replace("’", "'").replace("“", '"').replace("”", '"')).strip().lower()
 
@@ -506,7 +510,7 @@ def build_bank(L):
         e1 = en_.split(" / ")[0].strip(); k = e1.lower()
         if k in seen or k in B.SKIP_AUTO: continue
         seen.add(k); auto += 1
-        terms.append({"id": "t-" + slug(e1), "en": e1, "zh": zh, "alt": [], "src": src, "lv": "e", "tags": "", "note": ("也作 " + en_) if " / " in en_ else "", "w": 1})
+        terms.append({"id": "t-" + slug(e1), "en": e1, "zh": zh, "alt": [], "src": src, "lv": "e", "tags": "", "note": ("也作 " + en_) if " / " in en_ else "", "w": tagw("")})
     ids = [t["id"] for t in terms]; assert len(ids) == len(set(ids)), ("术语编号重复（写法只差大小写、标点的术语，把多余的写法列进 SKIP_AUTO）", sorted({(t["id"], t["en"]) for t in terms if ids.count(t["id"]) > 1}))
     trans = []
     for tid, ps, tags, teach in B.TRANS:

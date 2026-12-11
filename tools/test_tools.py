@@ -123,6 +123,18 @@ if r.returncode: print(r.stderr[-600:])
 r = run(W, "tools/pack.py", "--web")
 ok(r.returncode == 0 and any(x.endswith(".zip") and not x.startswith("进度包") for x in os.listdir(W)), "pack.py --web 把网页压成 zip")
 
+print("course.py 的抽题权重")
+c = open(os.path.join(W, "course.py"), encoding="utf-8").read()
+c = c.replace('"weights": {"hw": 3, "ppt": 3, "case": 0.5, "lt": 1, "other": 1}', '"weights": {"hw": 5, "ppt": 2, "case": 0.2, "lt": 1, "other": 1}')
+open(os.path.join(W, "course.py"), "w", encoding="utf-8").write(c)
+r = run(W, "build.py")
+import json as _json
+bk = _json.load(open(os.path.join(W, "out", "parts", "bank-l100.json"), encoding="utf-8"))
+def ws(kind, tag): return {x["w"] for x in bk[kind] if tag in x["tags"].split()}
+ok(r.returncode == 0 and ws("terms", "hw") == {5} and ws("trans", "hw") == {5} and ws("qa", "hw") == {5}, "改了 exam.weights 后，作业原题的术语、翻译、问答权重都变成 5")
+ok(ws("terms", "case") <= {0.2, 5, 2}, "判例术语权重按配置（0.2，带 hw/ppt 的取较大）")
+ok(all("w" in x for x in bk["terms"]), "每个术语都有权重")
+
 shutil.rmtree(tmp, ignore_errors=True)
 print("全部通过" if not fails else f"{fails} 项未通过")
 sys.exit(1 if fails else 0)

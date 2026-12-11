@@ -35,7 +35,8 @@
   var CO = CAT.course, EX = CO.exam, XN = EX.name, LBL = CO.labels;
   if (CO.labels && CO.labels.err) LABEL.x = CO.labels.err; // 勘误标注的名称（course.py 的 labels.err）
   var QP = EX.qa.pts, TP = EX.trans.pts;   // 问答、段落翻译每题满分
-  var QR = { points: Math.round(QP * 0.6 * 2) / 2, evidence: Math.round(QP * 0.2 * 2) / 2 }; QR.language = QP - QR.points - QR.evidence; // 问答评分：要点、课文依据、英文表达 3:1:1
+  var QRR = (EX.qa_rubric && EX.qa_rubric.length === 3) ? EX.qa_rubric : [3, 1, 1], QRS = QRR[0] + QRR[1] + QRR[2];
+  var QR = { points: Math.round(QP * QRR[0] / QRS * 2) / 2, evidence: Math.round(QP * QRR[1] / QRS * 2) / 2 }; QR.language = QP - QR.points - QR.evidence; // 问答评分：要点、课文依据、英文表达（course.py 的 exam.qa_rubric，默认 3:1:1）
   function LN(no) { if (Number(no) === 0) return "临时精读"; var L = lessonByNo(no); return CO.lessonLabel.replace("{no}", L && L.shown != null ? L.shown : no); } // shown：页面上显示的课号（示范课内部是 100，显示为 0）
   function allN() { var n = examLessons().length; return n > 1 ? n + " 课" : "各课"; }
   var LESSONS = CAT.lessons, LMAP = {}, PMAP = {}, LORDER = {};
@@ -2709,7 +2710,7 @@
       "<p class=\"t-acts\"><button type=\"button\" class=\"btn\" id=\"t-go\">开始</button>" + (wl.length ? "<button type=\"button\" class=\"btn ghost\" id=\"t-go-wrong\">优先抽错题（" + wl.length + " 道）</button>" : "") + "<span class=\"t-msg\" id=\"t-msg\"></span></p></section>";
     var sz = { terms: 0, core: 0, qa: 0, trans: 0, hot: 0 };
     (mock ? bl : [L]).forEach(function (x) { var b = x.bankSize || {}; Object.keys(sz).forEach(function (k) { sz[k] += b[k] || 0; }); });
-    h += "<section class=\"t-card t-bank\"><h2>题库</h2><p>术语 <b>" + sz.terms + "</b> 个（核心 " + sz.core + "，每套抽 7 个核心 + 3 个扩展）· 阅读问答 <b>" + sz.qa + "</b> 题 · 段落英译汉 <b>" + sz.trans + "</b> 段</p>" +
+    h += "<section class=\"t-card t-bank\"><h2>题库</h2><p>术语 <b>" + sz.terms + "</b> 个（核心 " + sz.core + "，每套抽 " + spec.core + " 个核心 + " + spec.ext + " 个扩展）· 阅读问答 <b>" + sz.qa + "</b> 题 · 段落英译汉 <b>" + sz.trans + "</b> 段</p>" +
       "<p class=\"t-hint\"><a href=\"#bank-l" + (mock ? bl[0].no : L.no) + "\">通读全部问答题与参考答案</a>" + (mock || !reviewPart(L) ? "" : " · <a href=\"#" + reviewPart(L).id + "\">术语表与闪卡</a>") + "</p><p class=\"t-hint\">抽题时优先选没做过的题和上次做错的题，最近两套刚做过的题会少出。标为 <span class=\"t-tag tg-hw\">" + LBL.hw + "</span> <span class=\"t-tag tg-ppt\">" + LBL.ppt + "</span> 的 " + sz.hot + " 道题出现机会是普通题的三倍，判例部分的题出现机会减半。</p></section>";
     h += "<section class=\"t-card\"><h2>错题本 <small>" + wl.length + "</small></h2>" + (wl.length ? wrongHTML(wl) : "<p class=\"t-hint\">还没有错题。术语没拿满分、问答和译文低于 60% 的题会记在这里。</p>") + "</section>";
     if (mock) h += mockExtrasHTML(bl);
@@ -3586,9 +3587,9 @@
       qa.map(function (o, i) { return "<div class=\"q\"><p class=\"src\">" + (i + 1) + ".（" + LN(o.x.lesson) + "）</p>" + psg(o.d) + "<p class=\"qq\">Question: " + E(o.d.q) + "</p>" + lines(9) + "</div>"; }).join("") +
       "<h2>三、" + EX.trans.title + "（共 " + tr.length + " 小题，每小题 " + TP + " 分，共 " + tr.length * TP + " 分）</h2><p>将下列段落译成中文。</p>" +
       tr.map(function (o, i) { return "<div class=\"q\"><p class=\"src\">" + (i + 1) + ".（" + LN(o.x.lesson) + "）</p>" + psg(o.d) + lines(9) + "</div>"; }).join("") +
-      "<section class=\"key\"><h1>参考答案与评分要点</h1><h2>一、法律术语英译汉</h2><ol class=\"ka\">" + terms.map(function (o) { return "<li>" + E(o.d.en) + " —— " + E(o.d.zh) + (o.d.alt && o.d.alt.length ? "（也可：" + E(o.d.alt.join("、")) + "）" : "") + "</li>"; }).join("") + "</ol>" +
-      "<h2>二、阅读与问答（要点 9 分 + 课文依据 3 分 + 英文表达 3 分）</h2>" + qa.map(function (o, i) { return "<p><b>" + (i + 1) + ".</b> " + E(o.d.q) + "</p><ol class=\"pts\">" + o.d.points.map(function (p) { return "<li>" + E(p) + "</li>"; }).join("") + "</ol><p class=\"ref\">" + E(o.d.ref) + "</p>"; }).join("") +
-      "<h2>三、段落英译汉</h2>" + tr.map(function (o, i) {
+      "<section class=\"key\"><h1>参考答案与评分要点</h1><h2>一、" + EX.terms.title + "</h2><ol class=\"ka\">" + terms.map(function (o) { return "<li>" + E(o.d.en) + " —— " + E(o.d.zh) + (o.d.alt && o.d.alt.length ? "（也可：" + E(o.d.alt.join("、")) + "）" : "") + "</li>"; }).join("") + "</ol>" +
+      "<h2>二、" + EX.qa.title + "（要点 " + QR.points + " 分 + 课文依据 " + QR.evidence + " 分 + 英文表达 " + QR.language + " 分）</h2>" + qa.map(function (o, i) { return "<p><b>" + (i + 1) + ".</b> " + E(o.d.q) + "</p><ol class=\"pts\">" + o.d.points.map(function (p) { return "<li>" + E(p) + "</li>"; }).join("") + "</ol><p class=\"ref\">" + E(o.d.ref) + "</p>"; }).join("") +
+      "<h2>三、" + EX.trans.title + "</h2>" + tr.map(function (o, i) {
         return "<p><b>" + (i + 1) + ".</b>（" + LN(o.x.lesson) + " " + E(o.d.label) + "）</p><p class=\"ref\">" + E(o.d.zh) + "</p>" +
           (o.d.teach && o.d.teach.some(function (x) { return x.zh.length; }) ? "<p class=\"src\">" + LBL.notes + "译法：" + o.d.teach.filter(function (x) { return x.zh.length; }).map(function (x) { return E(x.zh[0]); }).join("；") + "</p>" : "");
       }).join("") + "</section></body></html>";
