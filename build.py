@@ -464,6 +464,47 @@ def tagw(tags):
 def slug(s): return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")[:48]
 def nq(s): return re.sub(r"\s+", " ", s.replace("’", "'").replace("“", '"').replace("”", '"')).strip().lower()
 
+# 问答题“审题 → 定位 → 取舍 → 组织”讲解（题库 GUIDE[qid]）：sk 审题；loc [(题干关键词, 段落号或 LT 编号, 原文片段, 说明)]；
+# take [(段落号, 起点片段, 止点片段)]、drop [(段落号, 舍弃片段, 理由)]、cut 可选补充说明；org [(原文, 怎么改, 答案句)]；tip 可选。参考答案与答案句里 {+…+} 是对原文的改动处（显示时标色，批改和纸质卷用去掉标记的纯文本）。
+CHG_RE = re.compile(r"\{\+(.*?)\+\}", re.S)
+def chg_plain(s):
+    t = CHG_RE.sub(r"\1", s); assert "{+" not in t and "+}" not in t, s[:60]; return t
+def chg_html(s):
+    chg_plain(s); return CHG_RE.sub(r'<b class="chg">\1</b>', html.escape(s, quote=False))
+def qa_guide(qid, g, pl, no):
+    E = lambda x: html.escape(x, quote=False)
+    keys = {}
+    for p in pl: keys[p["n"] or p["key"].split("-", 1)[1]] = p
+    def para(n):
+        p = keys.get(n); assert p, (qid, n); return p
+    def has(p, frag):
+        assert frag in p["text"], (qid, p["label"], frag); return frag
+    ev, loc, take, drop = [], [], [], []
+    for n, a, b in g.get("take", []):  # 取：从 a 起到 b 止（同一段）
+        p = para(n); t = p["text"]; i = t.find(has(p, a)); j = t.find(has(p, b), i)
+        assert i >= 0 and j >= i, (qid, n, a, b)
+        ev.append([p["key"], t[i:j + len(b)], "t"])
+        take.append(f'<li><span class="qg-at">{E(p["label"])}</span> 从 <span class="en qg-fr">“{E(a)}”</span> 起，到 <span class="en qg-fr">“{E(b)}”</span> 止</li>')
+    for n, frag, why in g.get("drop", []):
+        p = para(n); ev.append([p["key"], has(p, frag), "d"])
+        drop.append(f'<li><span class="qg-at">{E(p["label"])}</span> <s class="en qg-fr">{E(frag)}</s><br><span class="qg-nt">{E(why)}</span></li>')
+    for kw, n, frag, note in g["loc"]:
+        p = para(n); ev.append([p["key"], has(p, frag), "k"])
+        loc.append(f'<li><b class="qg-kw">{E(kw)}</b> → <span class="qg-at">{E(p["label"])}</span> <span class="en qg-fr">“{E(frag)}”</span>' + (f'<br><span class="qg-nt">{E(note)}</span>' if note else "") + "</li>")
+    org = []
+    for src, how, out in g["org"]:
+        org.append(f'<li><p class="qg-src en">{E(src)}</p><p class="qg-how">{E(how)}</p><p class="qg-out en">{chg_html(out)}</p></li>')
+    cut = (f'<p class="qg-sub">要用的原文：</p><ul class="qg-loc">{"".join(take)}</ul>' if take else "") + \
+          (f'<p class="qg-sub">要舍弃的：</p><ul class="qg-loc qg-drop">{"".join(drop)}</ul>' if drop else '<p class="qg-sub">这几段没有需要舍弃的内容，基本照用。</p>') + \
+          (f'<p>{E(g["cut"])}</p>' if g.get("cut") else "")
+    h = (f'<div class="qg"><p class="qg-bar"><button type="button" class="btn sm ghost qg-ev">在原文中标出</button><span class="qg-key"><mark class="ev ev-k">关键句</mark> <mark class="ev ev-t">要用的</mark> <mark class="ev ev-d">舍弃的</mark></span></p>'
+         f'<h5>① 审题</h5><p>{E(g["sk"])}</p>'
+         f'<h5>② 定位：题干关键词 → 原文</h5><ul class="qg-loc">{"".join(loc)}</ul>'
+         f'<h5>③ 取舍：从哪里起、到哪里止、舍弃什么</h5>{cut}'
+         f'<h5>④ 组织：原文 → 改动 → 答案</h5><ol class="qg-org">{"".join(org)}</ol>'
+         + (f'<p class="qg-tip">{E(g["tip"])}</p>' if g.get("tip") else "") + "</div>")
+    return h, ev
+
 def build_bank(L):
     no = L["no"]; B = importlib.import_module(f"l{no}_bank")
     LT = importlib.import_module(f"l{no}_lt").LT if os.path.exists(os.path.join(HERE, "content", f"l{no}_lt.py")) else {}
@@ -529,7 +570,12 @@ def build_bank(L):
         else:
             pl = [pdata(n) for n in ps]; label = "¶" + (f"{ps[0]}–¶{ps[-1]}" if len(ps) > 1 else str(ps[0]))
         assert 3 <= len(pts) <= 6, qid
-        qa.append({"id": qid, "label": label, "paras": pl, "q": q, "points": pts, "ref": ref, "tags": tags, "w": tagw(tags)})
+        o = {"id": qid, "label": label, "paras": pl, "q": q, "points": pts, "ref": chg_plain(ref), "tags": tags, "w": tagw(tags)}
+        if "{+" in ref: o["refh"] = chg_html(ref)
+        g = getattr(B, "GUIDE", {}).get(qid)
+        if g: o["gh"], o["ev"] = qa_guide(qid, g, pl, no)
+        qa.append(o)
+    miss = set(getattr(B, "GUIDE", {})) - {x["id"] for x in qa}; assert not miss, miss
     alias = dict(getattr(B, "ALIAS", {}))  # 改名、合并的术语：旧编号仍指向新题，旧测试记录照常显示
     ids_all = {x["id"] for x in terms + trans + qa}
     for k, v in list(alias.items()):

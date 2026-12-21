@@ -907,6 +907,39 @@ details.steps[open] > summary::before { content: "－"; }
 .ts-hist a { margin-right: 10px; white-space: nowrap; }
 @media (max-width: 560px) { .ts-row { grid-template-columns: auto 1fr; } .ts-tier, .ts-st, .ts-what, .ts-hist { grid-column: 1 / -1; grid-row: auto; } .ts-acts { grid-column: 1 / -1; grid-row: auto; justify-content: flex-start; } }
 
+/* 问答题“审题 → 定位 → 取舍 → 组织”讲解（qg-） */
+.qg-box { margin-top: 10px; }
+.qg { font-size: 14px; line-height: 1.7; }
+.qg h5 { margin: 12px 0 4px; font-size: 14px; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.qg p { margin: 2px 0; }
+.qg-loc { margin: 4px 0; padding-left: 1.2em; }
+.qg-loc li { margin: 4px 0; }
+.qg-kw { color: var(--ink); }
+.qg-at { font-family: var(--f-mono); font-size: 12.5px; color: var(--muted); }
+.qg-fr { font-style: italic; }
+.qg-nt { color: var(--muted); font-size: 13px; }
+.qg-org { margin: 4px 0; padding-left: 1.4em; }
+.qg-org li { margin: 0 0 10px; }
+.qg-src { color: var(--muted); border-left: 3px solid var(--rule); padding-left: 8px; }
+.qg-how { font-size: 13px; padding-left: 11px; }
+.qg-how::before { content: "↓ "; color: var(--muted); }
+.qg-out { border-left: 3px solid var(--qg); padding-left: 8px; }
+.qg-tip { margin-top: 8px !important; font-size: 13px; color: var(--muted); }
+b.chg { font-weight: inherit; background: color-mix(in srgb, var(--g) 18%, transparent); border-bottom: 2px solid var(--g); padding: 0 1px; }
+mark.ev { color: inherit; padding: 0; }
+:root { --qg: #0e7c86; }
+:root[data-theme="dark"] { --qg: #5fc4cc; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --qg: #5fc4cc; } }
+mark.ev-t { background: color-mix(in srgb, var(--qg) 14%, transparent); }
+mark.ev-k { background: color-mix(in srgb, var(--qg) 30%, transparent); box-shadow: inset 0 -2px 0 var(--qg); }
+mark.ev-d, mark.ev-t mark.ev-d { background: color-mix(in srgb, var(--muted) 18%, transparent); color: var(--muted); text-decoration: line-through; box-shadow: none; font-weight: inherit; }
+.qg-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 4px 0 6px !important; }
+.qg-key { font-size: 12.5px; }
+.qg-key mark { padding: 0 4px; text-decoration: none; }
+.qg-sub { margin: 6px 0 0 !important; font-size: 13px; color: var(--muted); }
+.qg-drop s { color: var(--muted); }
+.qg-ev.on { color: var(--g); }
+
 /* 临时精读 */
 .home-scr { margin: 28px 0 8px; border-left-color: var(--muted); }
 .scr-form { display: flex; flex-direction: column; gap: 10px; }

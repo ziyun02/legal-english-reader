@@ -2922,7 +2922,7 @@
         var it = t.items[i], d = dataOf(it); if (!d) { h += "<p class=\"errmsg\">这道题已不在题库中。</p>"; return; }
         h += "<article class=\"tq\" id=\"ti-" + i + "\" data-i=\"" + i + "\"><div class=\"tq-psg\" id=\"tpsg-" + i + "\"><p class=\"tq-src\">" + LN(it.lesson) + " · " + esc(d.label) + (lock ? "" : " " + tagChips(d.tags)) + "</p>" + psgHTML(d, lock) + "</div>" +
           "<div class=\"tq-ans\"><p class=\"tq-h\">" + (k === "qa" ? "第 " + (j + 1) + " 题" : "第 " + (j + 1) + " 段") + "<span class=\"t-sug\" id=\"tsug-" + i + "\"></span><span class=\"tq-sc\" id=\"tsc-" + i + "\"></span></p>" +
-          (k === "qa" ? "<p class=\"tq-q en\">" + esc(d.q) + "</p>" : "<p class=\"tq-q\">把左边的段落译成中文。</p>") +
+          (k === "qa" ? "<p class=\"tq-q en\" data-hl=\"" + esc(qKey(it.lesson, d.id)) + "\" data-n=\"0\" data-label=\"问答题 " + esc(d.label) + "\">" + esc(d.q) + "</p>" : "<p class=\"tq-q\">把左边的段落译成中文。</p>") +
           "<textarea class=\"tq-in\" data-i=\"" + i + "\" rows=\"" + (k === "qa" ? 9 : 10) + "\"" + (k === "qa" ? " lang=\"en\" spellcheck=\"true\" placeholder=\"Answer in English…\"" : " placeholder=\"写下你的译文……\"") + "></textarea>" +
           "<div class=\"tq-bar\"><span class=\"tq-wc\" id=\"twc-" + i + "\"></span>" + (!exam && !done ? "<button type=\"button\" class=\"btn sm ai-only tq-grade\" data-i=\"" + i + "\">提交批改</button><button type=\"button\" class=\"linkbtn ai-only tq-ask\" data-i=\"" + i + "\">问 AI</button>" : "") + "</div>" +
           "<div class=\"tq-fb\" id=\"tfb-" + i + "\"></div><div class=\"tq-ref\" id=\"tref-" + i + "\"></div></div></article>";
@@ -3005,6 +3005,41 @@
     var ok = [d.zh].concat(d.alt || []).some(function (x) { return zhVariants(x).indexOf(a) >= 0; });
     return ok ? 1 : null;
   }
+  /* 问答题“审题 → 定位 → 取舍 → 组织”讲解：gh 由生成器从题库 GUIDE 生成；ev = [[段落键, 原文片段, t 要用 / d 舍弃 / k 关键句]]，点“在原文中标出”临时高亮（不存为批注） */
+  function qKey(lesson, id) { return "l" + lesson + "-q-" + id; }
+  function refBody(d) { return d.refh ? "<p class=\"t-hint\">尽量照抄原文作答，<b class=\"chg\">标色</b>的是对原文的改动。</p><p class=\"en-ref\">" + d.refh + "</p>" : "<p class=\"en-ref\">" + esc(d.ref) + "</p>"; }
+  function guideHTML(d, scope) {
+    if (!d.gh) return "";
+    return "<details class=\"tr qg-box\" data-scope=\"" + esc(scope) + "\" data-ev=\"" + esc(JSON.stringify(d.ev || [])) + "\"><summary>答题思路：审题 → 定位 → 取舍 → 组织</summary>" + d.gh + "</details>";
+  }
+  function evBox(scope, key) { return scope.querySelector("[data-blk=\"" + key + "\"] .orig") || scope.querySelector(".bk-p[data-blk=\"" + key + "\"] .bk-t"); }
+  function evClear(scope) { scope.querySelectorAll("mark.ev").forEach(function (mk) { var p = mk.parentNode; while (mk.firstChild) p.insertBefore(mk.firstChild, mk); p.removeChild(mk); p.normalize(); }); }
+  function evWrap(el, s, e, cls) {
+    var pos = 0, first = null;
+    textNodes(el).forEach(function (node) {
+      var len = node.data.length, a = Math.max(s, pos), b = Math.min(e, pos + len);
+      if (a < b) {
+        var n = node;
+        if (b - pos < len) n.splitText(b - pos);
+        if (a > pos) n = n.splitText(a - pos);
+        var mk = document.createElement("mark"); mk.className = "ev ev-" + (cls || "k"); n.parentNode.insertBefore(mk, n); mk.appendChild(n); first = first || mk;
+      }
+      pos += len;
+    });
+    return first;
+  }
+  function evToggle(btn) {
+    var box = btn.closest(".qg-box"), scope = box && $(box.dataset.scope); if (!scope) return;
+    if (btn.classList.contains("on")) { evClear(scope); btn.classList.remove("on"); btn.textContent = "在原文中标出"; return; }
+    var ev = []; try { ev = JSON.parse(box.dataset.ev || "[]"); } catch (e) {}
+    evClear(scope);
+    if (scope.tagName === "DETAILS") scope.open = true;
+    var first = null;
+    ev.forEach(function (x) { var el = evBox(scope, x[0]); if (!el) return; var i = el.textContent.indexOf(x[1]); if (i < 0) return; var m = evWrap(el, i, i + x[1].length, x[2]); if (x[2] !== "d") first = first || m; });
+    btn.classList.add("on"); btn.textContent = "取消标出";
+    if (first) first.scrollIntoView({ block: "center", behavior: "smooth" });
+  }
+  document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest(".qg-ev"); if (b) { e.preventDefault(); evToggle(b); } });
   function showRef(t) { return t.mode === "practice" || !!t.finished; }
   function renderItem(t, i) {
     var it = t.items[i], d = dataOf(it); if (!d) return;
@@ -3032,12 +3067,12 @@
       }
     }
     var refEl = $("tref-" + i);
-    if (refEl) refEl.innerHTML = showRef(t) ? refHTML(it, d, !!t.finished) : "";
+    if (refEl) { var gOpen = !!refEl.querySelector(".qg-box[open]"); if (refEl.querySelector(".qg-ev.on") && $("tpsg-" + i)) evClear($("tpsg-" + i)); refEl.innerHTML = showRef(t) ? refHTML(it, d, !!t.finished, i) : ""; if (gOpen && refEl.querySelector(".qg-box")) refEl.querySelector(".qg-box").open = true; }
     var ta = document.querySelector(".tq-in[data-i=\"" + i + "\"]"); if (ta && document.activeElement !== ta) ta.value = it.ans || "";
   }
-  function refHTML(it, d, open) {
-    if (it.t === "qa") return "<details class=\"tr\"" + (open ? " open" : "") + "><summary>评分要点与参考答案</summary><ol class=\"tq-pts\">" + d.points.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ol>" +
-      "<p class=\"t-hint\">评分：要点 " + QR.points + " 分 + 课文依据 " + QR.evidence + " 分 + 英文表达 " + QR.language + " 分。</p><p class=\"en-ref\">" + esc(d.ref) + "</p></details>";
+  function refHTML(it, d, open, i) {
+    if (it.t === "qa") return guideHTML(d, "tpsg-" + i) + "<details class=\"tr\"" + (open ? " open" : "") + "><summary>评分要点与参考答案</summary><ol class=\"tq-pts\">" + d.points.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ol>" +
+      "<p class=\"t-hint\">评分：要点 " + QR.points + " 分 + 课文依据 " + QR.evidence + " 分 + 英文表达 " + QR.language + " 分。</p>" + refBody(d) + "</details>";
     var h = "<details class=\"tr\"" + (open ? " open" : "") + "><summary>参考译文" + (d.teach.length ? "与" + LBL.notes : "") + "</summary><p class=\"zh\">" + esc(d.zh) + "</p>" + (d.note ? "<p class=\"t-hint\">" + esc(d.note) + "</p>" : "");
     if (d.teach.length) h += "<div class=\"tq-teach\"><h5>" + LBL.notes + "里讲到的</h5>" + d.teach.map(function (x) {
       return "<div class=\"tt-item\"><p class=\"en\">" + esc(x.en) + "</p>" + x.zh.map(function (z) { return "<p class=\"tt-zh\">" + esc(z) + "</p>"; }).join("") + (x.note ? "<p class=\"muted\">" + esc(x.note) + "</p>" : "") + "</div>";
@@ -3405,8 +3440,8 @@
           var s = st[L.no + "|" + q.id];
           return "<li class=\"bk\" id=\"bk-" + q.id + "\"><p class=\"bk-h\"><span class=\"mono\">" + (i + 1) + "</span>" + esc(q.label) + tagChips(q.tags) + (s ? "<span class=\"bk-sc\">上次 " + fmt(s.last * QP) + " / " + QP + "</span>" : "") + "</p>" +
             "<p class=\"bk-q en\">" + esc(q.q) + "</p>" +
-            "<details class=\"tr\"><summary>课文段落</summary>" + q.paras.map(function (p) { return "<p class=\"bk-p\"><span class=\"tp-n\">" + esc(p.label) + "</span>" + esc(p.text) + "</p>"; }).join("") + "</details>" +
-            "<details class=\"tr\"><summary>评分要点与参考答案</summary><ol class=\"tq-pts\">" + q.points.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ol><p class=\"en-ref\">" + esc(q.ref) + "</p></details></li>";
+            "<details class=\"tr bk-ps\" id=\"bkp-" + q.id + "\"><summary>课文段落</summary>" + q.paras.map(function (p) { return "<p class=\"bk-p\" data-blk=\"" + esc(p.key) + "\"><span class=\"tp-n\">" + esc(p.label) + "</span><span class=\"bk-t\">" + esc(p.text) + "</span></p>"; }).join("") + "</details>" +
+            guideHTML(q, "bkp-" + q.id) + "<details class=\"tr\"><summary>评分要点与参考答案</summary><ol class=\"tq-pts\">" + q.points.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ol>" + refBody(q) + "</details></li>";
         }).join("") + "</ol>";
     }).catch(function () { body.innerHTML = "<p class=\"load-msg\">题库没有加载出来，请刷新再试。</p>"; });
     window.scrollTo(0, 0);
