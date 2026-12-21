@@ -695,12 +695,12 @@ def hw_fragment(L, part, mod):
     PEEK_LESSON[0] = no
     key_skew(f"{part['id']} 选择题", getattr(mod, "MC", []) or [], mod)
     P = {p["n"]: p for p in mod.PARAS}
-    raw = {}
+    raw, rawp = {}, {}
     for p in L["parts"]:
         if p.get("status") == "ready" and not p.get("kind"):
             m2 = importlib.import_module(p["content"])
             for s_ in m2.SECTIONS:
-                for x in s_["paras"]: raw[x["n"]] = x["en"]
+                for x in s_["paras"]: raw[x["n"]] = x["en"]; rawp[x["n"]] = x
     HW = mod.HW
     e2c = [x for x in mod.PARAS if x.get("dir", "e2c") == "e2c"]  # 作业段落默认英译汉；dir="c2e" 的是汉译英
     c2e = [x for x in mod.PARAS if x.get("dir") == "c2e"]
@@ -719,11 +719,32 @@ def hw_fragment(L, part, mod):
             + HW["tm_tail"]) +
             f'<div class="hw-app" id="hw-app" data-hw="{no}"><ol class="t-terms hw-terms">{rows}</ol>'
             f'<div class="hw-bar"><button type="button" class="btn ai-only" id="hw-grade">批改</button><button type="button" class="btn ghost sm" id="hw-show">不写了，直接看答案</button>'
-            f'<button type="button" class="btn ghost sm" id="hw-reset">清空重做</button><span class="hw-tot" id="hw-tot"></span></div>'
+            f'<button type="button" class="btn ghost sm" id="hw-redo-wrong" hidden>只重做错题</button><button type="button" class="btn ghost sm" id="hw-reset">全部清空重做</button><span class="hw-tot" id="hw-tot"></span></div>'
             f'<script type="application/json" id="hw-data">{json.dumps(data, ensure_ascii=False)}</script></div></section>')
+    def ctx_para(n):
+        k = pkey(no, n)
+        return (f'<article class="ctxp" id="{k}" data-key="{k}"><div class="pn"><span aria-hidden="true">¶{n}</span></div>'
+                f'<div class="main"><p class="orig" data-hl="{k}" data-n="{n}" data-label="¶{n}">{html.escape(plain(rawp[n]["en"]))}</p>'
+                f'<details class="tr"><summary>参考译文</summary><p class="zh">{rawp[n]["zh"]}</p></details></div></article>')
+    def ctx_side(items):
+        # 简答题：左边放每题的相关段落（只放英文原文，不带标注和讲解；参考译文默认收起），右边侧栏放题目，与“阅读与练习”同样的布局
+        used, grps = set(), ""
+        for i, it in enumerate(items, 1):
+            ns = it.get("ctx") or [n for n, _ in it.get("ev", [])]
+            assert ns and not (used & set(ns)), (no, i, ns)  # 同一段不在两题里重复出现（段落元素 id 唯一）
+            used |= set(ns)
+            rng = f"¶{ns[0]}–¶{ns[-1]}" if len(ns) > 2 and ns == list(range(ns[0], ns[-1] + 1)) else "、".join(f"¶{n}" for n in ns)
+            grps += (f'<div class="ctx-grp" id="{pid}-sa-ctx{i}" data-ctxq="{i}"><p class="ctx-h"><b>第 {i} 题</b>　相关段落 · {rng}</p>'
+                     + "".join(ctx_para(n) for n in ns) + '</div>')
+        return grps
     def qsec(sid, kicker, title, intro, items, mode="instant"):
         qs = "".join(qitem(L, sid, i + 1, it, 300 + (len(sid) + i) / 100, f"作业 {title} 第{i + 1}题", paras=raw, instant=mode == "instant") for i, it in enumerate(items))
         sub = '<button type="button" class="btn sm set-submit">交卷</button>' if mode == "submit" else ""
+        if sid == "hwsa":
+            return (f'<section class="part qset rd hw-rd" id="{pid}-{sid[-2:]}" data-set="l{no}-{sid}" data-mode="{mode}" data-group="课后作业">' + head(kicker, title, intro) +
+                    f'<div class="rd-grid"><div class="rd-text">{ctx_side(items)}</div>'
+                    f'<aside class="rd-q" aria-label="{title}题目"><div class="rq-head"><span class="rq-pos"></span><span class="rq-nav"><button type="button" class="rq-prev" aria-label="上一题">‹</button><button type="button" class="rq-next" aria-label="下一题">›</button></span><button type="button" class="btn ghost sm rq-exp">展开</button></div>'
+                    f'<div class="rq-list">{qs}</div><div class="rq-foot"><span class="set-stat"></span>{sub}<button type="button" class="btn ghost sm set-redo" hidden>重做本组</button></div></aside></div></section>')
         return (f'<section class="part qset" id="{pid}-{sid[-2:]}" data-set="l{no}-{sid}" data-mode="{mode}" data-group="课后作业">' + head(kicker, title, intro) +
                 f'<div class="setbar"><span class="set-stat"></span>{sub}<button type="button" class="btn ghost sm set-redo" hidden>重做本组</button></div>{qs}</section>')
     body, sets = sec1, {}
