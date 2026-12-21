@@ -464,6 +464,47 @@ def tagw(tags):
 def slug(s): return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")[:48]
 def nq(s): return re.sub(r"\s+", " ", s.replace("’", "'").replace("“", '"').replace("”", '"')).strip().lower()
 
+# 问答题“审题 → 定位 → 取舍 → 组织”讲解（题库 GUIDE[qid]）：sk 审题；loc [(题干关键词, 段落号或 LT 编号, 原文片段, 说明)]；
+# take [(段落号, 起点片段, 止点片段)]、drop [(段落号, 舍弃片段, 理由)]、cut 可选补充说明；org [(原文, 怎么改, 答案句)]；tip 可选。参考答案与答案句里 {+…+} 是对原文的改动处（显示时标色，批改和纸质卷用去掉标记的纯文本）。
+CHG_RE = re.compile(r"\{\+(.*?)\+\}", re.S)
+def chg_plain(s):
+    t = CHG_RE.sub(r"\1", s); assert "{+" not in t and "+}" not in t, s[:60]; return t
+def chg_html(s):
+    chg_plain(s); return CHG_RE.sub(r'<b class="chg">\1</b>', html.escape(s, quote=False))
+def qa_guide(qid, g, pl, no):
+    E = lambda x: html.escape(x, quote=False)
+    keys = {}
+    for p in pl: keys[p["n"] or p["key"].split("-", 1)[1]] = p
+    def para(n):
+        p = keys.get(n); assert p, (qid, n); return p
+    def has(p, frag):
+        assert frag in p["text"], (qid, p["label"], frag); return frag
+    ev, loc, take, drop = [], [], [], []
+    for n, a, b in g.get("take", []):  # 取：从 a 起到 b 止（同一段）
+        p = para(n); t = p["text"]; i = t.find(has(p, a)); j = t.find(has(p, b), i)
+        assert i >= 0 and j >= i, (qid, n, a, b)
+        ev.append([p["key"], t[i:j + len(b)], "t"])
+        take.append(f'<li><span class="qg-at">{E(p["label"])}</span> 从 <span class="en qg-fr">“{E(a)}”</span> 起，到 <span class="en qg-fr">“{E(b)}”</span> 止</li>')
+    for n, frag, why in g.get("drop", []):
+        p = para(n); ev.append([p["key"], has(p, frag), "d"])
+        drop.append(f'<li><span class="qg-at">{E(p["label"])}</span> <s class="en qg-fr">{E(frag)}</s><br><span class="qg-nt">{E(why)}</span></li>')
+    for kw, n, frag, note in g["loc"]:
+        p = para(n); ev.append([p["key"], has(p, frag), "k"])
+        loc.append(f'<li><b class="qg-kw">{E(kw)}</b> → <span class="qg-at">{E(p["label"])}</span> <span class="en qg-fr">“{E(frag)}”</span>' + (f'<br><span class="qg-nt">{E(note)}</span>' if note else "") + "</li>")
+    org = []
+    for src, how, out in g["org"]:
+        org.append(f'<li><p class="qg-src en">{E(src)}</p><p class="qg-how">{E(how)}</p><p class="qg-out en">{chg_html(out)}</p></li>')
+    cut = (f'<p class="qg-sub">要用的原文：</p><ul class="qg-loc">{"".join(take)}</ul>' if take else "") + \
+          (f'<p class="qg-sub">要舍弃的：</p><ul class="qg-loc qg-drop">{"".join(drop)}</ul>' if drop else '<p class="qg-sub">这几段没有需要舍弃的内容，基本照用。</p>') + \
+          (f'<p>{E(g["cut"])}</p>' if g.get("cut") else "")
+    h = (f'<div class="qg"><p class="qg-bar"><button type="button" class="btn sm ghost qg-ev">在原文中标出</button><span class="qg-key"><mark class="ev ev-k">关键句</mark> <mark class="ev ev-t">要用的</mark> <mark class="ev ev-d">舍弃的</mark></span></p>'
+         f'<h5>① 审题</h5><p>{E(g["sk"])}</p>'
+         f'<h5>② 定位：题干关键词 → 原文</h5><ul class="qg-loc">{"".join(loc)}</ul>'
+         f'<h5>③ 取舍：从哪里起、到哪里止、舍弃什么</h5>{cut}'
+         f'<h5>④ 组织：原文 → 改动 → 答案</h5><ol class="qg-org">{"".join(org)}</ol>'
+         + (f'<p class="qg-tip">{E(g["tip"])}</p>' if g.get("tip") else "") + "</div>")
+    return h, ev
+
 def build_bank(L):
     no = L["no"]; B = importlib.import_module(f"l{no}_bank")
     LT = importlib.import_module(f"l{no}_lt").LT if os.path.exists(os.path.join(HERE, "content", f"l{no}_lt.py")) else {}
@@ -529,14 +570,74 @@ def build_bank(L):
         else:
             pl = [pdata(n) for n in ps]; label = "¶" + (f"{ps[0]}–¶{ps[-1]}" if len(ps) > 1 else str(ps[0]))
         assert 3 <= len(pts) <= 6, qid
-        qa.append({"id": qid, "label": label, "paras": pl, "q": q, "points": pts, "ref": ref, "tags": tags, "w": tagw(tags)})
+        o = {"id": qid, "label": label, "paras": pl, "q": q, "points": pts, "ref": chg_plain(ref), "tags": tags, "w": tagw(tags)}
+        if "{+" in ref: o["refh"] = chg_html(ref)
+        g = getattr(B, "GUIDE", {}).get(qid)
+        if g: o["gh"], o["ev"] = qa_guide(qid, g, pl, no)
+        qa.append(o)
+    miss = set(getattr(B, "GUIDE", {})) - {x["id"] for x in qa}; assert not miss, miss
     alias = dict(getattr(B, "ALIAS", {}))  # 改名、合并的术语：旧编号仍指向新题，旧测试记录照常显示
     ids_all = {x["id"] for x in terms + trans + qa}
     for k, v in list(alias.items()):
         assert v in ids_all, (k, v)
         if k in ids_all: del alias[k]  # 旧说法作为课文标注术语仍在题库里，就不用转指
     out = {"lesson": no, "terms": terms, "trans": trans, "qa": qa, "alias": alias}
+    out["sets"] = make_sets(out)
     print(f"bank L{no}: terms {len(terms)} (core {sum(1 for t in terms if t['lv']=='c')}, auto {auto}), trans {len(trans)}, qa {len(qa)}")
+    return out
+
+# 固定套题（单元测）：每课最多 sets.n 套（course.py 的 exam.sets），每套放 sets.terms 个术语、sets.qa 道问答、sets.tr 段英译汉。
+# 前 sets.hot 套是“押题卷”（名称见 sets.hot_name）：按考点优先级取最靠前的题（作业原题 → 课堂重点〔有老师译文的翻译更靠前〕→ 术语解说 → 其余正文 → 判例），
+# 再按课文顺序轮流分到各套，让每套覆盖课文前、中、后各部分；其余几套是“巩固卷”（sets.rest_name），同样分法。同一套的问答和翻译不出自同一段。
+# 问答题不够时自动减少套数（每套至少要有 sets.qa 道问答）。
+SETCFG = {"n": 6, "hot": 3, "terms": 20, "qa": 3, "tr": 3, "hot_name": "押题卷", "rest_name": "巩固卷", **COURSE["exam"].get("sets", {})}
+def prio(x, kind):
+    t = x["tags"].split()
+    if "hw" in t: return 0
+    if "case" in t: return 9
+    if "ppt" in t: return 1 if kind != "tr" or x.get("teach") else 2
+    if "lt" in t: return 3
+    return 4
+
+def make_sets(bank):
+    def ranked(xs, kind, extra=lambda x: 0):
+        return [x for _, _, _, x in sorted((prio(x, kind), extra(x), i, x) for i, x in enumerate(xs))]
+    pos = lambda xs: {x["id"]: i for i, x in enumerate(xs)}
+    SET_QA, SET_TR, SET_TERMS = SETCFG["qa"], SETCFG["tr"], SETCFG["terms"]
+    SET_N = max(0, min(SETCFG["n"], len(bank["qa"]) // max(1, SET_QA)))
+    SET_HOT = min(SETCFG["hot"], SET_N)
+    if not SET_N: return []
+    groups = [g for g in (list(range(SET_HOT)), list(range(SET_HOT, SET_N))) if g]
+    sets = [{"no": i + 1, "hot": i < SET_HOT, "qa": [], "tr": [], "terms": []} for i in range(SET_N)]
+    keys = lambda x: {p["key"] for p in x["paras"]}
+    def deal(xs, kind, per, extra=lambda x: 0, spread=True):
+        order, at = ranked(xs, kind, extra), pos(xs)
+        for g in groups:
+            take, order = order[:per * len(g)], order[per * len(g):]
+            if spread: take.sort(key=lambda x: at[x["id"]])  # 按课文顺序轮流分，每套前中后都有
+            for j, x in enumerate(take):
+                if kind not in ("qa", "tr"):
+                    sets[g[j % len(g)]][kind].append(x); continue
+                room = [i for i in g if len(sets[i][kind]) < per]
+                clash = lambda i, y: any(keys(y) & keys(q) for q in sets[i]["qa"] + sets[i]["tr"])
+                ok = [i for i in room if not clash(i, x)]
+                if not ok and prio(x, kind) > 0:  # 和这几套的大题撞段：换一道排在后面、不撞段的题，这道留给后面的卷子（作业原题不换）
+                    y = next((y for y in order if any(not clash(i, y) for i in room)), None)
+                    if y: order.remove(y); order.insert(0, x); x = y; ok = [i for i in room if not clash(i, x)]
+                pickable = ok or room
+                tgt = min(pickable, key=lambda i: (len(sets[i][kind]), (g.index(i) - j) % len(g)))
+                sets[tgt][kind].append(x)
+            if spread:
+                for i in g: sets[i][kind].sort(key=lambda x: at[x["id"]])
+    deal(bank["qa"], "qa", SET_QA)
+    deal(bank["trans"], "tr", SET_TR, lambda x: -len(x.get("teach", [])))
+    deal(bank["terms"], "terms", SET_TERMS, lambda x: 0 if x["lv"] == "c" else 1, spread=False)
+    out = []
+    for st in sets:
+        if not st["qa"]: continue
+        out.append({"no": st["no"], "hot": st["hot"], "tier": SETCFG["hot_name"] if st["hot"] else SETCFG["rest_name"],
+                    "has": [n for n, c in (("hw", 0), ("ppt", 1), ("case", 9)) if any(prio(x, k) == c or (c == 1 and prio(x, k) == 2) for k in ("qa", "tr") for x in st[k])],
+                    "items": [{"t": "term", "id": x["id"]} for x in st["terms"]] + [{"t": "qa", "id": x["id"]} for x in st["qa"]] + [{"t": "tr", "id": x["id"]} for x in st["tr"]]})
     return out
 
 def collect_errata(no):
@@ -695,12 +796,12 @@ def hw_fragment(L, part, mod):
     PEEK_LESSON[0] = no
     key_skew(f"{part['id']} 选择题", getattr(mod, "MC", []) or [], mod)
     P = {p["n"]: p for p in mod.PARAS}
-    raw = {}
+    raw, rawp = {}, {}
     for p in L["parts"]:
         if p.get("status") == "ready" and not p.get("kind"):
             m2 = importlib.import_module(p["content"])
             for s_ in m2.SECTIONS:
-                for x in s_["paras"]: raw[x["n"]] = x["en"]
+                for x in s_["paras"]: raw[x["n"]] = x["en"]; rawp[x["n"]] = x
     HW = mod.HW
     e2c = [x for x in mod.PARAS if x.get("dir", "e2c") == "e2c"]  # 作业段落默认英译汉；dir="c2e" 的是汉译英
     c2e = [x for x in mod.PARAS if x.get("dir") == "c2e"]
@@ -719,11 +820,32 @@ def hw_fragment(L, part, mod):
             + HW["tm_tail"]) +
             f'<div class="hw-app" id="hw-app" data-hw="{no}"><ol class="t-terms hw-terms">{rows}</ol>'
             f'<div class="hw-bar"><button type="button" class="btn ai-only" id="hw-grade">批改</button><button type="button" class="btn ghost sm" id="hw-show">不写了，直接看答案</button>'
-            f'<button type="button" class="btn ghost sm" id="hw-reset">清空重做</button><span class="hw-tot" id="hw-tot"></span></div>'
+            f'<button type="button" class="btn ghost sm" id="hw-redo-wrong" hidden>只重做错题</button><button type="button" class="btn ghost sm" id="hw-reset">全部清空重做</button><span class="hw-tot" id="hw-tot"></span></div>'
             f'<script type="application/json" id="hw-data">{json.dumps(data, ensure_ascii=False)}</script></div></section>')
+    def ctx_para(n):
+        k = pkey(no, n)
+        return (f'<article class="ctxp" id="{k}" data-key="{k}"><div class="pn"><span aria-hidden="true">¶{n}</span></div>'
+                f'<div class="main"><p class="orig" data-hl="{k}" data-n="{n}" data-label="¶{n}">{html.escape(plain(rawp[n]["en"]))}</p>'
+                f'<details class="tr"><summary>参考译文</summary><p class="zh">{rawp[n]["zh"]}</p></details></div></article>')
+    def ctx_side(items):
+        # 简答题：左边放每题的相关段落（只放英文原文，不带标注和讲解；参考译文默认收起），右边侧栏放题目，与“阅读与练习”同样的布局
+        used, grps = set(), ""
+        for i, it in enumerate(items, 1):
+            ns = it.get("ctx") or [n for n, _ in it.get("ev", [])]
+            assert ns and not (used & set(ns)), (no, i, ns)  # 同一段不在两题里重复出现（段落元素 id 唯一）
+            used |= set(ns)
+            rng = f"¶{ns[0]}–¶{ns[-1]}" if len(ns) > 2 and ns == list(range(ns[0], ns[-1] + 1)) else "、".join(f"¶{n}" for n in ns)
+            grps += (f'<div class="ctx-grp" id="{pid}-sa-ctx{i}" data-ctxq="{i}"><p class="ctx-h"><b>第 {i} 题</b>　相关段落 · {rng}</p>'
+                     + "".join(ctx_para(n) for n in ns) + '</div>')
+        return grps
     def qsec(sid, kicker, title, intro, items, mode="instant"):
         qs = "".join(qitem(L, sid, i + 1, it, 300 + (len(sid) + i) / 100, f"作业 {title} 第{i + 1}题", paras=raw, instant=mode == "instant") for i, it in enumerate(items))
         sub = '<button type="button" class="btn sm set-submit">交卷</button>' if mode == "submit" else ""
+        if sid == "hwsa":
+            return (f'<section class="part qset rd hw-rd" id="{pid}-{sid[-2:]}" data-set="l{no}-{sid}" data-mode="{mode}" data-group="课后作业">' + head(kicker, title, intro) +
+                    f'<div class="rd-grid"><div class="rd-text">{ctx_side(items)}</div>'
+                    f'<aside class="rd-q" aria-label="{title}题目"><div class="rq-head"><span class="rq-pos"></span><span class="rq-nav"><button type="button" class="rq-prev" aria-label="上一题">‹</button><button type="button" class="rq-next" aria-label="下一题">›</button></span><button type="button" class="btn ghost sm rq-exp">展开</button></div>'
+                    f'<div class="rq-list">{qs}</div><div class="rq-foot"><span class="set-stat"></span>{sub}<button type="button" class="btn ghost sm set-redo" hidden>重做本组</button></div></aside></div></section>')
         return (f'<section class="part qset" id="{pid}-{sid[-2:]}" data-set="l{no}-{sid}" data-mode="{mode}" data-group="课后作业">' + head(kicker, title, intro) +
                 f'<div class="setbar"><span class="set-stat"></span>{sub}<button type="button" class="btn ghost sm set-redo" hidden>重做本组</button></div>{qs}</section>')
     body, sets = sec1, {}
@@ -785,7 +907,8 @@ def main():
             bank = build_bank(L)
             open(os.path.join(out, "parts", f"bank-l{L['no']}.json"), "w", encoding="utf-8").write(json.dumps(bank, ensure_ascii=False, separators=(",", ":")))
             L["bank"] = f"parts/bank-l{L['no']}.json"
-            L["bankSize"] = {"terms": len(bank["terms"]), "core": sum(1 for t in bank["terms"] if t["lv"] == "c"), "trans": len(bank["trans"]), "qa": len(bank["qa"]),
+            L["setSpec"] = {k: sum(1 for x in bank["sets"][0]["items"] if x["t"] == t) for k, t in (("term", "term"), ("qa", "qa"), ("tr", "tr"))} if bank["sets"] else None
+            L["bankSize"] = {"terms": len(bank["terms"]), "core": sum(1 for t in bank["terms"] if t["lv"] == "c"), "trans": len(bank["trans"]), "qa": len(bank["qa"]), "sets": len(bank["sets"]),
                              "hot": sum(1 for x in bank["terms"] + bank["trans"] + bank["qa"] if x["w"] >= 3)}
     C = COURSE
     course = {"id": C["id"], "title": C["title"], "subject": C["subject"], "textbook": C["textbook"], "student": C["student"],

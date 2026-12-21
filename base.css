@@ -1,40 +1,33 @@
 
-/* Layout: casebook reader. Navy cover band, then each paragraph as text column + marginal notes column (stacked on narrow screens). */
+/* Layout: casebook reader. Cover band, then each paragraph as text column + marginal notes column (stacked on narrow screens). */
 :root {
-  --bg: #eef1f5;
-  --paper: #fbfcfd;
-  --ink: #18202d;
-  --muted: #5a6475;
-  --rule: #d8dde5;
-  --accent: #27406e;
-  --band: #1e2f52;
-  --band-fg: #f2f4f9;
-  --band-muted: #b9c3d8;
-  --t: #b3261e;
-  --l: #1c5cab;
-  --s: #1b7543;
-  --g: #a9520a;
-  --x: #9a2a6c;
-  --p: #5a6475;
-  --f-en: "Libre Caslon Text", "Times New Roman", Georgia, serif;
+  /* 暖白纸本风：象牙白底、暖灰文字、陶土橙点缀。字体全部为开源字体，不从网上加载：电脑装了就用，没装就退回到后面的系统字体 */
+  --bg: #faf9f5;
+  --paper: #ffffff;
+  --ink: #141413;
+  --muted: #5e5d59;
+  --rule: #e8e6dc;
+  --accent: #c6613f;
+  --band: #f0eee6;
+  --band-fg: #141413;
+  --band-muted: #5e5d59;
+  --card: #f5f4ed;
+  --card-hover: #f0eee6;
+  --line-strong: #d1cfc5;
+  --t: #a8324a;
+  --l: #2f6aa3;
+  --s: #5c7a3a;
+  --g: #b0661c;
+  --x: #7d52a8;
+  --p: #73726c;
+  --f-en: "Source Serif 4", "Libre Caslon Text", Georgia, "Times New Roman", serif;
   --f-zh: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
-  --f-ui: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
-  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --f-ui: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --ease: cubic-bezier(.16, 1, .3, 1);
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #10141b; --paper: #171c25; --ink: #e3e7ee; --muted: #9ba5b5; --rule: #2a3241;
-    --accent: #9fb7e8; --band: #141b2a; --band-fg: #eef1f7; --band-muted: #9aa6bf;
-    --t: #ff8e82; --l: #86b5ff; --s: #6dd29a; --g: #f0ae62; --x: #ec8cc6; --p: #9ba5b5;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #10141b; --paper: #171c25; --ink: #e3e7ee; --muted: #9ba5b5; --rule: #2a3241;
-  --accent: #9fb7e8; --band: #141b2a; --band-fg: #eef1f7; --band-muted: #9aa6bf;
-  --t: #ff8e82; --l: #86b5ff; --s: #6dd29a; --g: #f0ae62; --x: #ec8cc6; --p: #9ba5b5;
-  color-scheme: dark;
-}
+/* 全站固定浅色：不随系统切换深色（长时间阅读，浅色纸面更护眼） */
+:root { color-scheme: light; }
 
 * { box-sizing: border-box; }
 body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-size: 15px; line-height: 1.7; }

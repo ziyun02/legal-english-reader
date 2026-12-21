@@ -146,11 +146,10 @@ QA = [
     "鱼不是这种物品，所以扔鱼不构成第 1519 条的犯罪",
     "法院拒绝把第 1519 条解释成一般性的毁灭证据罪，把这一决定留给国会（a coverall spoliation of evidence statute … leaving that important decision to Congress）",
     "判决结果：推翻第十一巡回上诉法院的判决，发回重审（reversed and remanded）"],
-   "Section 1519 makes it a crime to destroy or conceal “any record, document, or tangible object” with the intent to obstruct a federal investigation. "
-   "The plurality held that a “tangible object” within the meaning of §1519 is one used to record or preserve information. "
-   "Because a fish is not such an object, throwing undersized fish overboard did not violate §1519. "
-   "The plurality refused to read §1519 expansively as a coverall spoliation of evidence statute and left that decision to Congress. "
-   "The judgment of the Eleventh Circuit was therefore reversed, and the case was remanded for further proceedings."),
+   "{+The plurality held that+} a “tangible object” within §1519’s compass is one used to record or preserve information. "
+   "{+Although a+} fish is no doubt an object that is tangible, it would cut §1519 loose from its financial-fraud mooring to hold that it encompasses any and all objects, whatever their size or significance, destroyed with obstructive intent. "
+   "{+The plurality resisted+} reading §1519 expansively to create a coverall spoliation of evidence statute, leaving that important decision to Congress. "
+   "{+As a result, the+} judgment of the U. S. Court of Appeals for the Eleventh Circuit {+was+} reversed, and the case {+was+} remanded for further proceedings."),
   ("qa03", [22, 23, 24], "", "Why did the plurality say that dictionary definitions of “tangible” and “object” do not settle the case?",
    ["政府依据词典定义：有形的物品是具有物理形态的独立物品，所以包括海里的鱼（covers the waterfront）",
     "法律用语是否明确，不只取决于构成它的单词的词典定义（does not turn solely on dictionary definitions）",
@@ -262,10 +261,10 @@ QA = [
     "但相对多数意见有所夸大：第 1519 条要求明知和妨碍意图，也没有最低刑，耶茨只被判 30 天（¶67）",
     "多数地区法院法官会区分轻重，力求罚当其罪（¶68）",
     "无论这部法律明智与否，法院都无权改写法律；宽窄的取舍由国会决定，法官可以在讲座、文章、附带意见中批评（¶69）"],
-   "Justice Kagan agreed with the plurality that §1519 is a bad law: it is too broad and undifferentiated, and its high maximum penalty gives prosecutors too much leverage and sentencers too much discretion. "
-   "She described it as an emblem of a deeper pathology in the federal criminal code, namely overcriminalization and excessive punishment, which she believed explained the plurality’s result. "
-   "She also thought the plurality exaggerated the problem, since §1519 requires knowing conduct and an intent to obstruct, sets no minimum sentence, and produced only a 30-day sentence for Yates. "
-   "She dissented nevertheless because, whatever the wisdom or folly of §1519, the Court does not get to rewrite the law. The choice of how broadly a statute should sweep belongs to Congress, and judges may criticize that choice but may not replace the statute with one of their own design."),
+   "{+Justice Kagan agreed+}, for the reasons the plurality gives, that §1519 is a bad law—too broad and undifferentiated, with too-high maximum penalties, which give prosecutors too much leverage and sentencers too much discretion. "
+   "{+In her view,+} §1519 is unfortunately not an outlier, but an emblem of a deeper pathology in the federal criminal code. "
+   "But {+she still dissented because,+} whatever the wisdom or folly of §1519, {+the+} Court does not get to rewrite the law{+;+} resolution of the pros and cons of whether a statute should sweep broadly or narrowly is for Congress. "
+   "{+Judges+} are perfectly entitled to say so {+if they disagree with Congress’s choice, but they+} are not entitled to replace the statute Congress enacted with an alternative of {+their+} own design."),
   ("qa14", [32, 18], "lt", "What is legislative history, and why can it be used to support opposite conclusions in Yates?",
    ["立法史指法律制定过程中留下的材料，如委员会报告、议员发言、法案起草沿革（committee reports …）",
     "相对多数意见用立法史说明第 1512 条 (c) 款 (1) 项是在第 1519 条之后起草的（¶32），并强调参议院报告讲的是反销毁文件",
@@ -288,3 +287,52 @@ QA = [
    "They differ in scope. Lenity is a tie-breaker used only after the other tools of interpretation have been exhausted, whereas the principle of legality governs both legislation and adjudication, and it led China to abolish criminal punishment by analogy in 1997. "
    "In China, the idea of resolving doubt in the defendant’s favor is applied mainly to questions of fact rather than to the interpretation of law."),
 ]
+
+
+# 问答题的“答题思路：审题 → 定位 → 取舍 → 组织”（可选，建议每道都写；示范课写了 qa02、qa13 两道作样板）。
+# 参考答案“原文版”：尽量照抄原文，{+…+} 标出对原文的改动（显示时标色）。格式见制作手册“题库”一节；片段必须是该段原文的逐字子串，生成时会核对。
+GUIDE = {
+    "qa02": dict(
+        sk="问两件事：① 相对多数意见对 “tangible object” 下了什么结论（holding）；② 案件的结果（judgment）。先写结论，再用一句话交代理由，最后写判决结果。",
+        loc=[("hold … “tangible object”", 46, "we hold that a “tangible object” within §1519’s compass is one used to record or preserve information", "结论在 ¶46 最完整；¶7 末句是同一结论的另一种说法。"),
+             ("tangible object", 7, "A tangible object captured by §1519, we hold, must be one used to record or preserve information", ""),
+             ("result of the case", 46, "is therefore reversed, and the case is remanded for further proceedings", "判决结果的固定说法。")],
+        take=[(7, "A fish is no doubt an object that is tangible", "destroyed with obstructive intent"),
+              (46, "we resist reading §1519 expansively", "Leaving that important decision to Congress"),
+              (46, "we hold that", "for further proceedings")],
+        drop=[(7, "Section 1519 was enacted as part of the Sarbanes-Oxley Act of 2002, 116 Stat. 745, legislation designed to protect investors and restore trust in financial markets following the collapse of Enron Corporation.", "立法背景，属于理由的展开，题目没问。"),
+              (7, "fish can be seen, caught, and handled, and a catch, as this case illustrates, is vulnerable to destruction", "举例说明鱼是有形的，删掉不影响意思。"),
+              (46, "advisable as such a measure might be", "让步插入语，删掉。"),
+              (46, "It is so ordered.", "判决书程式语，不进答案。")],
+        org=[("we hold that a “tangible object” within §1519’s compass is one used to record or preserve information.", "we hold 换成第三人称 The plurality held，结论原样保留。",
+              "{+The plurality held that+} a “tangible object” within §1519’s compass is one used to record or preserve information."),
+             ("A fish is no doubt an object that is tangible; … But it would cut §1519 loose from its financial-fraud mooring to hold that it encompasses any and all objects, whatever their size or significance, destroyed with obstructive intent.", "“分号 + But”的让步改成 Although 从句，中间的举例删掉。",
+              "{+Although a+} fish is no doubt an object that is tangible, it would cut §1519 loose from its financial-fraud mooring to hold that it encompasses any and all objects, whatever their size or significance, destroyed with obstructive intent."),
+             ("we resist reading §1519 expansively to create a coverall spoliation of evidence statute, advisable as such a measure might be. Leaving that important decision to Congress, …", "we 换成 The plurality，改过去时；删掉让步插入语，分词短语移到句末。",
+              "{+The plurality resisted+} reading §1519 expansively to create a coverall spoliation of evidence statute, leaving that important decision to Congress."),
+             ("The judgment of the U. S. Court of Appeals for the Eleventh Circuit is therefore reversed, and the case is remanded for further proceedings.", "加 As a result 呼应题干的 result；is 改成 was。",
+              "{+As a result, the+} judgment of the U. S. Court of Appeals for the Eleventh Circuit {+was+} reversed, and the case {+was+} remanded for further proceedings.")],
+        tip="holding 类的题，答案第一句就写结论，用原文的 hold 句最稳妥。"),
+    "qa13": dict(
+        sk="问“为什么”，而且带转折：① 她为什么说 §1519 是 bad law（批评的内容）；② 为什么仍然反对（法院无权改写法律）。按“同意批评 → 但是 → 反对的理由”两层组织，第二层是重点。",
+        loc=[("a bad law", 68, "that §1519 is a bad law—too broad and undifferentiated, with too-high maximum penalties, which give prosecutors too much leverage and sentencers too much discretion", "批评的具体内容紧跟在 bad law 后面。"),
+             ("still dissent", 69, "this Court does not get to rewrite the law", "But 开头的这一段就是她反对的理由。"),
+             ("dissent", 69, "I respectfully dissent.", "")],
+        take=[(68, "for the reasons the plurality gives", "sentencers too much discretion"),
+              (68, "§1519 is unfortunately not an outlier", "a deeper pathology in the federal criminal code"),
+              (69, "whatever the wisdom or folly of §1519", "with an alternative of our own design")],
+        drop=[(66, "If none of the traditional tools of statutory interpretation can produce today’s result, then what accounts for it?", "¶66–¶67 分析相对多数意见的真实动机、指出它夸大其词，题目没问。"),
+              (67, "Now as to this statute, I think the plurality somewhat—though only somewhat—exaggerates the matter.", "同上，反驳细节不进答案。"),
+              (68, "Most district judges, as Congress knows, will recognize differences between such cases and prosecutions like this one", "法官会区别对待，是旁支论点。"),
+              (69, "Rodgers, 466 U. S., at 484.", "判例引注不写进答案。"),
+              (69, "in lectures, in law review articles, and even in dicta", "列举可以省略，保留“可以批评”的意思即可。")],
+        org=[("Still and all, I tend to think, for the reasons the plurality gives, that §1519 is a bad law—too broad and undifferentiated, with too-high maximum penalties, which give prosecutors too much leverage and sentencers too much discretion.", "I tend to think 改成 Justice Kagan agreed，破折号后的解释照抄。",
+              "{+Justice Kagan agreed+}, for the reasons the plurality gives, that §1519 is a bad law—too broad and undifferentiated, with too-high maximum penalties, which give prosecutors too much leverage and sentencers too much discretion."),
+             ("And I’d go further: In those ways, §1519 is unfortunately not an outlier, but an emblem of a deeper pathology in the federal criminal code.", "删掉第一人称的 And I’d go further，加 In her view 说明是她的看法。",
+              "{+In her view,+} §1519 is unfortunately not an outlier, but an emblem of a deeper pathology in the federal criminal code."),
+             ("But whatever the wisdom or folly of §1519, this Court does not get to rewrite the law. “Resolution of the pros and cons of whether a statute should sweep broadly or narrowly is for Congress.”", "保留 But 点出转折，补上 she still dissented because 回应题干；引语去掉引号，用分号接上。",
+              "But {+she still dissented because,+} whatever the wisdom or folly of §1519, {+the+} Court does not get to rewrite the law{+;+} resolution of the pros and cons of whether a statute should sweep broadly or narrowly is for Congress."),
+             ("If judges disagree with Congress’s choice, we are perfectly entitled to say so—in lectures, in law review articles, and even in dicta. But we are not entitled to replace the statute Congress enacted with an alternative of our own design.", "we 改成 judges / they，两句合成一句，列举删掉。",
+              "{+Judges+} are perfectly entitled to say so {+if they disagree with Congress’s choice, but they+} are not entitled to replace the statute Congress enacted with an alternative of {+their+} own design.")],
+        tip="“为什么……但仍然……”的题，两层都要答到，评分要点通常各占一半。"),
+}

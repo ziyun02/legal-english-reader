@@ -38,18 +38,22 @@ COURSE = {
         "case": "判例",
         "err": "原文勘误",           # 讲解里“勘误”的名称（课本课可改成“教材勘误”）
     },
-    # 考试：模拟测按这里的题型出题；单元测是每课一套的小测
+    # 考试：模拟测按这里的题型出题；单元测每课有编号套题（sets），也可以随机抽一套小测（unit）
     "exam": {
         "name": "期末",          # 考试的叫法：“期末模拟测”“按期末题型”
         "minutes": 150,           # 模拟测默认限时（分钟）
         "terms": {"core": 7, "ext": 3, "title": "法律术语英译汉"},   # 术语题：核心术语抽 core 个、其余术语抽 ext 个，每题 1 分
         "qa": {"n": 3, "pts": 15, "title": "阅读与问答"},           # 问答题：根据课文段落用英文回答；评分比例见下面的 qa_rubric
         "trans": {"n": 3, "pts": 15, "title": "段落英译汉"},         # 段落翻译
-        "unit": {"core": 7, "ext": 3, "qa": 1, "tr": 1, "minutes": 45},  # 单元测题量与限时（单元测默认“练习模式”不计时，选“考试模式”才按这个限时）
+        "unit": {"core": 7, "ext": 3, "qa": 1, "tr": 1, "minutes": 45},  # 单元测“随机抽一套”的题量与限时（单元测默认“练习模式”不计时，选“考试模式”才按这个限时）
         # 抽题权重：题库里带这些标签的题目被抽中的机会是普通题的几倍（hw 作业原题、ppt 课堂/课件重点、case 判例、lt 术语解说、other 其他）。
         # 一道题同时带 hw 和 ppt 时取较大的；再按做题情况调整：没做过 ×2、上次做错 ×3、已掌握 ×0.6、最近两次考过 ×0.25。
         "weights": {"hw": 3, "ppt": 3, "case": 0.5, "lt": 1, "other": 1},
         "qa_rubric": [3, 1, 1],   # 问答评分比例：要点 : 课文依据 : 英文表达
+        # 单元测固定套题：每课排出 n 套编好号的卷子（问答题不够时自动减少），每套 terms 个术语 + qa 道问答 + tr 段翻译。
+        # 前 hot 套放最可能考的题（作业原题 → 课堂重点 → 术语解说 → 其余正文 → 判例），叫 hot_name；其余叫 rest_name。
+        # 每一次作答单独保存，可回看、可重做；原来的“随机抽一套”（上面 unit 的题量）保留。
+        "sets": {"n": 6, "hot": 3, "terms": 20, "qa": 3, "tr": 3, "hot_name": "押题卷", "rest_name": "巩固卷"},
     },
 }
 
@@ -61,8 +65,9 @@ LESSONS = [
     # 示范课：内部编号 100（不与使用者自己的课号冲突），页面上显示为 Lesson 0（shown）。
     # offExam：不进期末模拟测和术语总复习（只保留本课单元测、术语表）；除示范课外还没有题库时，暂用示范课的题。
     # 各课在网页上按页面课号自动排序，登记先后不要紧。
+    # icon：首页和课程页的小图标（可选，不写用 book-open）。可选：scroll-text、library、monitor-play、scale、globe、book-open、gavel、languages、layers、file-text、target（图形在 shell.html 顶部，来自 Lucide）。
     # 原文为美国联邦最高法院判决（公有领域），见 sources/L100.md；讲解、译文、题目均为讲义自编。
-    {"id": "l100", "no": 100, "shown": "0", "offExam": True, "en": "Yates v. United States (2015)", "source": "美国联邦最高法院 Yates v. United States, 574 U.S. 528 (2015) 判决书（Slip Opinion，美国联邦政府作品，不受著作权保护）", "zh": "耶茨诉美国案：扔掉的鱼是不是“有形物品”",
+    {"id": "l100", "icon": "scale", "no": 100, "shown": "0", "offExam": True, "en": "Yates v. United States (2015)", "source": "美国联邦最高法院 Yates v. United States, 574 U.S. 528 (2015) 判决书（Slip Opinion，美国联邦政府作品，不受著作权保护）", "zh": "耶茨诉美国案：扔掉的鱼是不是“有形物品”",
      "ctx": "美国联邦最高法院判决书，讲制定法解释", "book": "法律英语文本", "note": "示范课",
      "parts": [
          {"id": "l100-1", "title": "正文（上）", "sub": "Ginsburg 大法官意见：引言、I 案情与审理经过", "range": "¶1–¶17", "status": "ready",

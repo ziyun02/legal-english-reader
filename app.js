@@ -376,7 +376,7 @@
       tDone += pr.done; tTotal += pr.total; readyParts += pr.ready; allParts += L.parts.length;
       var li = document.createElement("li");
       var pct = pr.total ? Math.round(pr.done / pr.total * 100) : 0;
-      li.innerHTML = "<a class=\"lesson-row\" href=\"#" + L.id + "\"><div class=\"l-no\"><small>" + esc(CO.lessonLabel.replace(/\s*\{no\}\s*/, " ").trim()) + "</small>" + esc(L.shown != null ? L.shown : L.no) + "</div><div class=\"l-body\">" +
+      li.innerHTML = "<a class=\"lesson-row\" href=\"#" + L.id + "\"><div class=\"l-no\">" + tile(L.icon || "book-open") + "<small>" + esc(CO.lessonLabel.replace(/\s*\{no\}\s*/, " ").trim()) + "</small>" + esc(L.shown != null ? L.shown : L.no) + "</div><div class=\"l-body\">" +
         "<div class=\"l-en\">" + esc(L.en) + "</div><div class=\"l-zh\">" + esc(L.zh) + "</div>" +
         "<div class=\"l-meta\"><span>" + L.parts.length + " 个部分 · 已上线 " + pr.ready + "</span>" +
         (pr.total ? "<span><span class=\"meter\"><i style=\"width:" + pct + "%\"></i></span> 已练 " + pr.done + " / " + pr.total + " 段</span>" : "<span class=\"chip-st plan\">" + esc(L.note || "制作中") + "</span>") +
@@ -384,7 +384,7 @@
       list.appendChild(li);
     });
     var mk = $("home-mock"), ml = testsFor("mock"), mlast = ml.filter(function (t) { return t.finished && !t.abandoned; })[0], bl = examLessons();
-    mk.innerHTML = "<div class=\"hm-l\"><p class=\"eyebrow\">Final · Mock Exam</p><h2>" + XN + "模拟测</h2><p>按" + XN + "题型：" + (EX.terms.core + EX.terms.ext) + " 道" + EX.terms.title + " + " + EX.qa.n + " 道" + EX.qa.title + " + " + EX.trans.n + " 题" + EX.trans.title + "，满分 " + (EX.terms.core + EX.terms.ext + EX.qa.n * QP + EX.trans.n * TP) + " 分，默认 " + EX.minutes + " 分钟，考试模式。从 " +
+    mk.innerHTML = "<div class=\"hm-l\"><p class=\"eyebrow\">Final · Mock Exam</p><h2>" + tile("clipboard-check", "sm") + XN + "模拟测</h2><p>按" + XN + "题型：" + (EX.terms.core + EX.terms.ext) + " 道" + EX.terms.title + " + " + EX.qa.n + " 道" + EX.qa.title + " + " + EX.trans.n + " 题" + EX.trans.title + "，满分 " + (EX.terms.core + EX.terms.ext + EX.qa.n * QP + EX.trans.n * TP) + " 分，默认 " + EX.minutes + " 分钟，考试模式。从 " +
       (bl.length ? bl.map(function (x) { return "" + LN(x.no); }).join("、") : "（暂无）") + " 抽题，大题按课分配，每课都会考到。另有专项练习、成绩分析、纸质试卷和" + allN() + "术语总复习。</p>" +
       (ml.length ? "<p class=\"hm-rec\">已做 " + ml.length + " 套" + (mlast ? " · 最近一次 " + fmt(tScore(mlast).s) + " / " + tScore(mlast).m : "") + "</p>" : "") + "</div>" +
       (bl.length ? "<a class=\"btn\" href=\"#mock\">进入模拟测</a>" : "");
@@ -392,17 +392,23 @@
     if (!keep) window.scrollTo(0, 0);
   }
 
+  function ic(n) { return "<svg class=\"ic\" aria-hidden=\"true\"><use href=\"#i-" + n + "\"/></svg>"; }
+  function tile(n, cls) { return "<span class=\"ic-tile" + (cls ? " " + cls : "") + "\">" + ic(n) + "</span>"; }
+  function partIcon(p) { return { practice: "pencil-line", tw: "languages", review: "layers", hw: "notebook-pen" }[p.kind] || (p.case || /^判例/.test(p.title) ? "gavel" : "book-open"); }
   function unitLine(L) {
     if (!L.bank) return "<div class=\"l-unit\"><span class=\"lu-lab\">单元测</span>" + (L.offExam ? "<span class=\"lu-meta\">不在考试范围，暂不出题</span>" : "<span class=\"chip-st plan\">题库制作中</span>") + "</div>";
     var ts = testsFor("unit", L.no), last = ts.filter(function (t) { return t.finished && !t.abandoned; })[0], open = ts.filter(function (t) { return !t.finished; })[0];
-    return "<div class=\"l-unit\"><span class=\"lu-lab\">单元测</span><span class=\"lu-meta\">" + (ts.length ? "已做 " + ts.length + " 套" + (last ? " · 最近 " + fmt(tScore(last).s) + " / " + tScore(last).m : "") + (open ? " · 有一套未完成" : "") : (EX.unit.core + EX.unit.ext) + " 术语 + " + EX.unit.qa + " 问答 + " + EX.unit.tr + " 段翻译 · " + (EX.unit.core + EX.unit.ext + EX.unit.qa * QP + EX.unit.tr * TP) + " 分") + "</span>" +
+    var ns = (L.bankSize || {}).sets || 0, sd = {};
+    ts.forEach(function (t) { if (t.set && t.finished && !t.abandoned) sd[t.set] = 1; });
+    var nd = Object.keys(sd).length;
+    return "<div class=\"l-unit\"><span class=\"lu-lab\">单元测</span><span class=\"lu-meta\">" + (ns ? "套题已做 " + nd + " / " + ns + " · " : "") + (ts.length ? "已做 " + ts.length + " 套" + (last ? " · 最近 " + fmt(tScore(last).s) + " / " + tScore(last).m : "") + (open ? " · 有一套未完成" : "") : (EX.unit.core + EX.unit.ext) + " 术语 + " + EX.unit.qa + " 问答 + " + EX.unit.tr + " 段翻译 · " + (EX.unit.core + EX.unit.ext + EX.unit.qa * QP + EX.unit.tr * TP) + " 分") + "</span>" +
       "<a class=\"btn sm\" href=\"#test-" + L.id + "\">" + (open ? "继续单元测" : "开始单元测") + "</a></div>";
   }
   function showLesson(L, keep) {
     showView("lesson"); CUR.lesson = L; CUR.part = null;
     crumbs([{ text: "" + LN(L.no) }]);
     var pr = lessonProgress(L);
-    $("lesson-head").innerHTML = "<p class=\"eyebrow\">" + CO.title + " · " + LN(L.no) + "</p><h1>" + esc(L.en) + "</h1><p class=\"zh-title\">" + esc(L.zh) + "</p>" +
+    $("lesson-head").innerHTML = "<div class=\"head-ic\">" + tile(L.icon || "book-open") + "</div><p class=\"eyebrow\">" + CO.title + " · " + LN(L.no) + "</p><h1>" + esc(L.en) + "</h1><p class=\"zh-title\">" + esc(L.zh) + "</p>" +
       (L.note ? "<p class=\"note\">" + esc(L.note) + "</p>" : "");
     var acts = $("lesson-acts"); acts.innerHTML = "";
     var stat = document.createElement("span"); stat.className = "empty";
@@ -424,7 +430,7 @@
         keys.forEach(function (k) { var vs = (STATE[k] || blank()).versions, last = vs[vs.length - 1]; if (last && last.fb) { done++; sum += Number(last.fb.score) || 0; } });
         ps = "<p class=\"pstats\">" + (p.sets ? quizLine(p) + " · 推荐试译 " : "已练 ") + done + " / " + keys.length + " 段" + (done ? " · 平均得分 " + fmt(sum / done) : "") + "</p>";
       }
-      li.innerHTML = "<span class=\"idx\">" + (p.idx < 10 ? "0" : "") + p.idx + "</span><div><h3>" + esc(p.title) + (p.range ? " <span class=\"mono\">" + esc(p.range) + "</span>" : "") +
+      li.innerHTML = "<span class=\"idx\">" + (p.idx < 10 ? "0" : "") + p.idx + "</span><div><h3>" + tile(partIcon(p), "sm") + esc(p.title) + (p.range ? " <span class=\"mono\">" + esc(p.range) + "</span>" : "") +
         " <span class=\"chip-st " + stt[1] + "\">" + stt[0] + "</span></h3><p class=\"sub\">" + (p.subEn ? "<span class=\"en\">" + esc(p.sub) + "</span>" : esc(p.sub)) + "</p>" + ps + "</div>" +
         (p.status === "ready" ? "<a class=\"btn go\" href=\"#" + p.id + "\">进入学习</a>" : "<span></span>");
       list.appendChild(li);
@@ -443,7 +449,7 @@
       return "<li" + (now ? " class=\"now\"" : "") + "><span class=\"st\">" + (q.idx < 10 ? "0" : "") + q.idx + "</span><span>" +
         (q.status === "ready" && !now ? "<a href=\"#" + q.id + "\">" + label + "</a>" : label) + "</span><span class=\"st\">" + (now ? "本页" : stt[0]) + "</span></li>";
     }).join("");
-    $("part-head").innerHTML = "<div><p class=\"eyebrow\">" + CO.title + " · " + LN(L.no) + "</p><h1>" + esc(L.en) + "</h1><p class=\"zh-title\">" + esc(L.zh) + " · " + esc(p.title) + "</p></div>" +
+    $("part-head").innerHTML = "<div><div class=\"head-ic\">" + tile(partIcon(p)) + "</div><p class=\"eyebrow\">" + CO.title + " · " + LN(L.no) + "</p><h1>" + esc(L.en) + "</h1><p class=\"zh-title\">" + esc(L.zh) + " · " + esc(p.title) + "</p></div>" +
       "<ol class=\"batches\" aria-label=\"本讲各部分\">" + items + "</ol>";
     var body = $("part-body");
     PARAS = {}; CUR.keys = [];
@@ -479,6 +485,12 @@
         points: Array.prototype.map.call(orig.querySelectorAll(".m"), function (m) { return m.textContent + "：" + m.dataset.g; }).join("\n")
       };
       CUR.keys.push(k);
+    });
+    // 课后作业简答题旁边的相关段落：只读，登记后可高亮、批注、定位“原文依据”，但不算进本页的试译段落
+    body.querySelectorAll(".ctxp").forEach(function (el) {
+      var k = el.dataset.key, orig = el.querySelector(".orig"), info = parseKey(k) || {}, zel = el.querySelector(".zh");
+      PARAS[k] = { el: el, orig: orig, lesson: info.lesson, n: info.n, dir: "e2c", kind: "para", label: "¶" + info.n, ctx: true,
+        en: orig.textContent.replace(/\s+/g, " ").trim(), zh: zel ? zel.textContent.replace(/\s+/g, " ").trim() : "", points: "" };
     });
     body.querySelectorAll("[data-blk]").forEach(function (el) {
       var k = el.dataset.blk; if (PARAS[k]) return;
@@ -1723,7 +1735,12 @@
     var list = sec.querySelector(".rq-list"); if (list) { list.scrollTop = 0; list.scrollLeft = 0; }
   }
   function showEvidence(btn) {
-    var k = btn.dataset.ev, p = PARAS[k]; if (!p) return;
+    var k = btn.dataset.ev, p = PARAS[k];
+    if (p && p.ctx && !btn.closest(".hw-rd")) p = null;  // 简答题旁的段落只服务简答题；其他题的依据仍在侧边打开
+    if (!p) {  // 这一段不在当前页（如课后作业）：在旁边打开这一段，并高亮依据句
+      var pk = parseKey(k); if (pk) openPeek(pk.lesson, pk.n, btn.dataset.evt);
+      return;
+    }
     var r = findRange(p.orig, btn.dataset.evt);
     if (window.CSS && CSS.highlights && window.Highlight) { CSS.highlights.delete("seg"); if (r) CSS.highlights.set("seg", new Highlight(r)); }
     var mk = r ? r.startContainer.parentElement : p.el;
@@ -1748,6 +1765,7 @@
     if ((b = t.closest(".ev-btn"))) { showEvidence(b); return; }
     if ((b = t.closest(".ask-q"))) { var k = b.dataset.key; openAsk(baseFor(k, "", "题目", 100000, "")); return; }
     if ((b = t.closest(".rq-prev, .rq-next"))) { var lst = b.closest(".rd-q").querySelector(".rq-list"); lst.scrollBy({ left: (b.classList.contains("rq-next") ? 1 : -1) * lst.clientWidth, behavior: "smooth" }); return; }
+    if ((b = t.closest(".hw-rd .qz"))) ctxFollow(b);
     if ((b = t.closest(".rq-exp"))) { var sc = setOf(b); sc.classList.toggle("dock-x"); b.textContent = sc.classList.contains("dock-x") ? "收起" : "展开"; return; }
   });
 
@@ -1828,8 +1846,19 @@
     if (phone() && lst.scrollWidth > lst.clientWidth + 8) {
       var i = Math.min(n, Math.round(lst.scrollLeft / Math.max(1, lst.clientWidth)) + 1);
       pos.innerHTML = "第 <b>" + i + "</b>/" + n + " 题 · 已答 " + ans;
+      if (sec.classList.contains("hw-rd")) ctxFollow(lst.querySelectorAll(".qz")[i - 1]);
     } else pos.innerHTML = n + " 道题 · 已答 <b>" + ans + "</b>";
   }
+  // 课后作业简答题：点到或切到哪一题，左边就跳到这一题的相关段落
+  function ctxFollow(q) {
+    var sec = q.closest(".hw-rd"); if (!sec) return;
+    var g = sec.querySelector(".ctx-grp[data-ctxq=\"" + q.dataset.q + "\"]"); if (!g || sec.dataset.ctxq === q.dataset.q) return;
+    sec.dataset.ctxq = q.dataset.q;
+    sec.querySelectorAll(".ctx-grp").forEach(function (x) { x.classList.toggle("cur", x === g); });
+    var r = g.getBoundingClientRect(), top = phone() ? window.innerHeight * 0.55 : window.innerHeight;
+    if (r.top < 56 || r.top > top * 0.6) g.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+  $("part-body").addEventListener("focusin", function (e) { var q = e.target.closest && e.target.closest(".hw-rd .qz"); if (q) ctxFollow(q); });
   function autoNext(sec, el) {
     var lst = sec.querySelector(".rq-list");
     if (!lst || !phone() || lst.scrollWidth <= lst.clientWidth + 8) return;
@@ -1878,7 +1907,7 @@
   /* related lesson text, shown beside the exercise */
   var peekBox = $("peek");
   function closePeek() { if (peekBox) peekBox.hidden = true; }
-  function openPeek(lesson, n) {
+  function openPeek(lesson, n, evt) {
     var p = partOf(lesson, n), k = pkey(lesson, n);
     if (!p || p.status !== "ready") return;
     $("pk-title").textContent = "相关正文 · " + LN(lesson) + " ¶" + n + " · " + p.title;
@@ -1895,6 +1924,10 @@
       var go2 = document.createElement("button"); go2.type = "button"; go2.className = "btn ghost sm"; go2.textContent = "去正文里看这一段";
       go2.addEventListener("click", function () { gotoPara(lesson, n); });
       body.appendChild(go2);
+      if (evt && window.CSS && CSS.highlights && window.Highlight) {
+        var r = findRange(body.querySelector(".orig") || body, evt);
+        CSS.highlights.delete("seg"); if (r) { CSS.highlights.set("seg", new Highlight(r)); var mk = r.startContainer.parentElement; if (mk) mk.scrollIntoView({ block: "nearest" }); }
+      }
     }).catch(function () { body.innerHTML = "<p class=\"empty\">没有加载出来，请稍后再试。</p>"; });
   }
   if (peekBox) $("pk-close").addEventListener("click", closePeek);
@@ -2431,7 +2464,7 @@
   function showScratch() {
     showView("part"); CUR.lesson = SCR_L; CUR.part = SCR_P;
     crumbs([{ text: "临时精读" }]);
-    $("part-head").innerHTML = "<div><p class=\"eyebrow\">" + esc(CO.title) + " · 临时精读</p><h1>临时精读</h1><p class=\"zh-title\">粘贴任意英文段落，AI 当场逐句标注、讲解，给参考译文</p></div>";
+    $("part-head").innerHTML = "<div><div class=\"head-ic\">" + tile("scroll-text") + "</div><p class=\"eyebrow\">" + esc(CO.title) + " · 临时精读</p><h1>临时精读</h1><p class=\"zh-title\">粘贴任意英文段落，AI 当场逐句标注、讲解，给参考译文</p></div>";
     PARAS = {}; CUR.keys = [];
     $("progress").innerHTML = PROG_HTML; $("progress").classList.remove("pq");
     $("toggle-exam").hidden = true;
@@ -2658,14 +2691,25 @@
     var qa = bigFor("qa", spec.qa), tr = bigFor("tr", spec.tr);
     return terms.concat(qa, tr);
   }
-  function newTest(kind, lessonNo, mode, minutes, wrongFirst, drill, drillLessons) {
+  function setItems(no, setNo) {
+    // 固定套题：题目由生成器按重点排好（bank.sets），术语的出现顺序每次打乱
+    var b = BANK[no], st = b && (b.sets || [])[setNo - 1]; if (!st) return null;
+    var its = st.items.filter(function (x) { return b.map[x.id]; }).map(function (x) { return { type: x.t, lesson: no, id: x.id }; });
+    var tm = its.filter(function (x) { return x.type === "term"; });
+    for (var i = tm.length - 1; i > 0; i--) { var r = Math.floor(Math.random() * (i + 1)), t = tm[i]; tm[i] = tm[r]; tm[r] = t; }
+    return tm.concat(its.filter(function (x) { return x.type === "qa"; }), its.filter(function (x) { return x.type === "tr"; }));
+  }
+  function setsOf(L) { var b = L && BANK[L.no]; return b && b.sets || []; }
+  function newTest(kind, lessonNo, mode, minutes, wrongFirst, drill, drillLessons, setNo) {
     var lessons = kind === "unit" ? [lessonNo] : kind === "drill" && drillLessons && drillLessons.length ? drillLessons : examLessons().map(function (L) { return L.no; });
     return Promise.all(lessons.map(function (no) { return loadBank(lessonByNo(no)); })).then(function () {
-      var items = drawItems(TSPEC[kind === "drill" ? "drill-" + drill : kind], lessons, wrongFirst), now = Date.now();
+      var fixed = setNo ? setItems(lessonNo, setNo) : null; if (!fixed) setNo = 0;
+      var items = fixed || drawItems(TSPEC[kind === "drill" ? "drill-" + drill : kind], lessons, wrongFirst), now = Date.now();
       var t = { id: "T" + now.toString(36) + Math.random().toString(36).slice(2, 5), kind: kind, lesson: kind === "unit" ? lessonNo : 0, lessons: lessons, mode: mode,
         minutes: minutes, started: now, finished: 0, abandoned: false, wrongFirst: !!wrongFirst, updated: now,
         items: items.map(function (x) { return { t: x.type, lesson: x.lesson, id: x.id, ans: "", sc: null, max: TMAX[x.type], fb: null, at: 0 }; }) };
       if (drill) t.drill = drill;
+      if (setNo) { t.set = setNo; t.wrongFirst = false; }
       TESTS.push(t); persistTest(t); go("t/" + t.id);
     });
   }
@@ -2689,7 +2733,7 @@
     var mock = !L, kind = mock ? "mock" : "unit", spec = TSPEC[kind], bl = examLessons();
     crumbs(mock ? [{ text: "" + XN + "模拟测" }] : [{ text: "" + LN(L.no), href: "#" + L.id }, { text: "单元测" }]);
     var max = spec.core + spec.ext + spec.qa * QP + spec.tr * TP;
-    $("test-head").innerHTML = "<p class=\"eyebrow\">" + CO.title + " · " + (mock ? "" + XN + "模拟" : "" + LN(L.no) + " 单元测") + "</p><h1>" + (mock ? "" + XN + "模拟测" : esc(L.en)) + "</h1>" +
+    $("test-head").innerHTML = "<div class=\"head-ic\">" + tile(mock ? "clipboard-check" : "clipboard-list") + "</div><p class=\"eyebrow\">" + CO.title + " · " + (mock ? "" + XN + "模拟" : "" + LN(L.no) + " 单元测") + "</p><h1>" + (mock ? "" + XN + "模拟测" : esc(L.en)) + "</h1>" +
       "<p class=\"zh-title\">" + (mock ? "按" + XN + "题型出题，从各课题库中抽取" : esc(L.zh) + " · 单元测") + "</p>";
     var body = $("test-body");
     if (!mock && !L.bank) { body.innerHTML = "<p class=\"load-msg\">这一课的题库还在制作中，做好后这里就可以开始单元测。</p>"; return; }
@@ -2700,14 +2744,12 @@
     var h = "";
     if (open) h += "<div class=\"t-resume\"><p>你有一套 " + hhmm(open.started) + " 开始的" + (open.mode === "exam" ? "考试模式" : "练习模式") + "测试还没有" + (open.mode === "exam" ? "交卷" : "完成") + "。</p>" +
       "<a class=\"btn\" href=\"#t/" + open.id + "\">继续做</a><button type=\"button\" class=\"btn ghost\" id=\"t-drop\">放弃这一套</button></div>";
-    h += "<section class=\"t-card\"><h2>开始一套新的" + (mock ? "模拟测" : "单元测") + "</h2>" +
+    if (!mock) h += setsCardHTML(L);
+    h += "<section class=\"t-card\"><h2>" + (mock ? "开始一套新的模拟测" : "随机抽一套") + "</h2>" + (mock ? "" : "<p class=\"t-hint\">不按套号，从整个题库里随机抽题（优先没做过的题和错题）。模式用上面选的，考试模式限时 " + TSPEC.unit.minutes + " 分钟。</p>") +
       "<p class=\"t-spec\">" + (spec.core + spec.ext) + " 道" + EX.terms.title + "（每题 1 分）· " + spec.qa + " 道" + EX.qa.title + "（每题 " + QP + " 分）· " + spec.tr + " 题" + EX.trans.title + "（每段 " + TP + " 分）· 满分 " + max + " 分</p>";
-    if (!mock) h += "<fieldset class=\"t-modes\"><legend>模式</legend>" +
-      "<label><input type=\"radio\" name=\"t-mode\" value=\"practice\" checked><b>练习模式</b><span>不计时。每题写完可以单独批改，原文显示标注，可以看评分要点和参考答案，也可以问 AI。</span></label>" +
-      "<label><input type=\"radio\" name=\"t-mode\" value=\"exam\"><b>考试模式</b><span>计时，时间到自动交卷。原文只显示纯文本，可以高亮、写批注；交卷前不能看答案、不能问 AI，交卷后统一批改。</span></label></fieldset>";
-    else h += "<p class=\"t-note\">模拟测只有考试模式：计时，原文只显示纯文本，可以高亮、写批注，交卷后统一批改，并按课、按题型给出成绩分析。题目从 " + bl.map(function (x) { return "" + LN(x.no); }).join("、") + " 中抽取：问答和翻译按课分配，每课至少一道、最多两道，同一课的问答和翻译不出自同一段；术语也按课分配。</p>";
-    h += "<p class=\"t-time\"><label>考试时间 <input type=\"number\" id=\"t-min\" min=\"5\" max=\"300\" step=\"5\" value=\"" + spec.minutes + "\"> 分钟</label><span class=\"t-hint\">作答时每题旁边会显示建议用时：术语每题约 1 分钟，问答每题约 25 分钟，翻译每段约 20 分钟（按限时等比例调整）。</span></p>" +
-      "<p class=\"t-acts\"><button type=\"button\" class=\"btn\" id=\"t-go\">开始</button>" + (wl.length ? "<button type=\"button\" class=\"btn ghost\" id=\"t-go-wrong\">优先抽错题（" + wl.length + " 道）</button>" : "") + "<span class=\"t-msg\" id=\"t-msg\"></span></p></section>";
+    if (mock) h += "<p class=\"t-note\">模拟测只有考试模式：计时，原文只显示纯文本，可以高亮、写批注，交卷后统一批改，并按课、按题型给出成绩分析。题目从 " + bl.map(function (x) { return "" + LN(x.no); }).join("、") + " 中抽取：问答和翻译按课分配，每课至少一道、最多两道，同一课的问答和翻译不出自同一段；术语也按课分配。</p>";
+    if (mock) h += "<p class=\"t-time\"><label>考试时间 <input type=\"number\" id=\"t-min\" min=\"5\" max=\"300\" step=\"5\" value=\"" + spec.minutes + "\"> 分钟</label><span class=\"t-hint\">作答时每题旁边会显示建议用时：术语每题约 1 分钟，问答每题约 25 分钟，翻译每段约 20 分钟（按限时等比例调整）。</span></p>";
+    h += "<p class=\"t-acts\"><button type=\"button\" class=\"btn" + (mock ? "" : " ghost") + "\" id=\"t-go\">" + (mock ? "开始" : "随机抽一套") + "</button>" + (wl.length ? "<button type=\"button\" class=\"btn ghost\" id=\"t-go-wrong\">优先抽错题（" + wl.length + " 道）</button>" : "") + "<span class=\"t-msg\" id=\"t-msg\"></span></p></section>";
     var sz = { terms: 0, core: 0, qa: 0, trans: 0, hot: 0 };
     (mock ? bl : [L]).forEach(function (x) { var b = x.bankSize || {}; Object.keys(sz).forEach(function (k) { sz[k] += b[k] || 0; }); });
     h += "<section class=\"t-card t-bank\"><h2>题库</h2><p>术语 <b>" + sz.terms + "</b> 个（核心 " + sz.core + "，每套抽 " + spec.core + " 个核心 + " + spec.ext + " 个扩展）· 阅读问答 <b>" + sz.qa + "</b> 题 · 段落英译汉 <b>" + sz.trans + "</b> 段</p>" +
@@ -2718,12 +2760,18 @@
     if (mock) { var dl = testsFor("drill"); h += "<section class=\"t-card\"><h2>专项练习记录 <small>" + dl.length + "</small></h2>" + (dl.length ? "<ol class=\"t-hist\">" + dl.map(histRow).join("") + "</ol>" : "<p class=\"t-hint\">还没有专项练习记录。</p>") + "</section>"; }
     body.innerHTML = h;
     if (mock) bindMockExtras(body, bl);
-    var start = function (wrongFirst) {
+    var start = function (wrongFirst, setNo, msgEl) {
       var mode = mock ? "exam" : ((body.querySelector("input[name=t-mode]:checked") || {}).value || "practice");
       var min = Math.max(5, Math.min(300, Math.round(Number($("t-min").value) || spec.minutes)));
-      $("t-msg").textContent = "正在抽题……";
-      newTest(kind, L && L.no, mode, min, wrongFirst).catch(function () { $("t-msg").textContent = "题库没有加载出来，请稍后再试。"; });
+      if (!mock && !setNo) min = spec.minutes;
+      var msg = msgEl || $("t-msg");
+      msg.textContent = setNo ? "正在准备……" : "正在抽题……";
+      newTest(kind, L && L.no, mode, min, wrongFirst, null, null, setNo).catch(function () { msg.textContent = "题库没有加载出来，请稍后再试。"; });
     };
+    if (!mock) body.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("[data-set-go]"); if (!b) return;
+      start(false, +b.dataset.setGo, $("ts-msg"));
+    });
     var syncMode = function () { var ex = mock || ((body.querySelector("input[name=t-mode]:checked") || {}).value === "exam"); body.querySelector(".t-time").hidden = !ex; };
     body.querySelectorAll("input[name=t-mode]").forEach(function (r) { r.addEventListener("change", syncMode); }); syncMode();
     $("t-go").addEventListener("click", function () { start(false); });
@@ -2732,15 +2780,49 @@
       var b = $("t-drop"); if (!b.classList.contains("armed")) { b.classList.add("armed"); b.textContent = "确定放弃？再点一次"; return; }
       open.abandoned = true; open.finished = Date.now(); persistTest(open); showTestHome(L);
     });
-    if (lessons.some(function (no) { return !BANK[no]; })) Promise.all(lessons.map(function (no) { return loadBank(lessonByNo(no)).catch(function () {}); })).then(function () { if (CUR.view === "test" && !TCUR && CUR.lesson === L) fillWrong(body); });
-    else fillWrong(body);
+    var fill = function () { fillWrong(body); if (!mock) fillSets(body, L); };
+    if (lessons.some(function (no) { return !BANK[no]; })) Promise.all(lessons.map(function (no) { return loadBank(lessonByNo(no)).catch(function () {}); })).then(function () { if (CUR.view === "test" && !TCUR && CUR.lesson === L) fill(); });
+    else fill();
     if (!keepScroll) window.scrollTo(0, 0);
     keepScroll = false;
   }
   var keepScroll = false;
+  function setsCardHTML(L) {
+    var n = (L.bankSize || {}).sets || 0, sp = L.setSpec || { term: 20, qa: 3, tr: 3 }, sc = EX.sets || {}, max = sp.term + sp.qa * QP + sp.tr * TP, mins = Math.min(TSPEC.mock.minutes, Math.round((sp.term * TSUG.term + sp.qa * TSUG.qa + sp.tr * TSUG.tr) / 5) * 5);
+    var hotN = sc.hot_name || "押题卷", restN = sc.rest_name || "巩固卷", hotK = Math.min(sc.hot != null ? sc.hot : 3, n);
+    return "<section class=\"t-card ts-card\"><h2>套题 <small>" + n + " 套</small></h2>" +
+      "<p class=\"t-spec\">每套按" + XN + "卷的结构：" + sp.term + " 道" + EX.terms.title + "（每题 1 分）· " + sp.qa + " 道" + EX.qa.title + "（每题 " + QP + " 分）· " + sp.tr + " 题" + EX.trans.title + "（每段 " + TP + " 分）· 满分 " + max + " 分</p>" +
+      "<p class=\"t-hint\">" + (hotK ? "<span class=\"t-tag tg-hot\">" + esc(hotN) + "</span> 是前 " + hotK + " 套，放最可能考的题：<span class=\"t-tag tg-hw\">" + LBL.hw + "</span>、<span class=\"t-tag tg-ppt\">" + LBL.ppt + "</span>（有老师译文的句子优先），问答和翻译分散在课文前、中、后各部分。" : "") + (n > hotK ? "<span class=\"t-tag\">" + esc(restN) + "</span> 是后几套，放其余正文、" + LBL.lt + " 和 <span class=\"t-tag tg-case\">" + LBL.case + "</span>。" : "") + "每一次作答都单独保存，同一套可以重做，以前做的那次照样能回看。</p>" +
+      "<fieldset class=\"t-modes\"><legend>模式</legend>" +
+      "<label><input type=\"radio\" name=\"t-mode\" value=\"practice\" checked><b>练习模式</b><span>不计时。每题写完可以单独批改，原文显示标注，可以看评分要点和参考答案，也可以问 AI。</span></label>" +
+      "<label><input type=\"radio\" name=\"t-mode\" value=\"exam\"><b>考试模式</b><span>计时，时间到自动交卷。原文只显示纯文本，可以高亮、写批注；交卷前不能看答案、不能问 AI，交卷后统一批改。</span></label></fieldset>" +
+      "<p class=\"t-time\"><label>考试时间 <input type=\"number\" id=\"t-min\" min=\"5\" max=\"300\" step=\"5\" value=\"" + mins + "\"> 分钟</label><span class=\"t-hint\">套题默认 " + mins + " 分钟；“随机抽一套”题量小，开始时按 " + TSPEC.unit.minutes + " 分钟计。作答时每题旁边会显示建议用时：术语每题约 1 分钟，问答每题约 25 分钟，翻译每段约 20 分钟（按限时等比例调整）。</span></p>" +
+      "<p class=\"t-msg\" id=\"ts-msg\"></p><ol class=\"ts-list\" id=\"ts-list\"><li class=\"load-msg\">正在加载套题……</li></ol></section>";
+  }
+  function setAttempts(no, setNo) { return testsFor("unit", no).filter(function (t) { return t.set === setNo && !t.abandoned; }); }
+  function fillSets(body, L) {
+    var box = body.querySelector("#ts-list"); if (!box) return;
+    var sets = setsOf(L); if (!sets.length) { box.innerHTML = "<li class=\"t-hint\">套题还没有生成（问答题少于每套所需的题数）。</li>"; return; }
+    var next = 0, b = BANK[L.no];
+    sets.forEach(function (st) { if (!next && !setAttempts(L.no, st.no).length) next = st.no; });
+    box.innerHTML = sets.map(function (st) {
+      var at = setAttempts(L.no, st.no), done = at.filter(function (t) { return t.finished; }), open = at.filter(function (t) { return !t.finished; })[0];
+      var best = done.reduce(function (m, t) { var x = tScore(t); return x.pend ? m : Math.max(m, x.s); }, -1);
+      var last = done[0], ls = last && tScore(last);
+      var lab = function (t) { return st.items.filter(function (x) { return x.t === t && b.map[x.id]; }).map(function (x) { return esc(b.map[x.id].label); }).join("、") || "—"; };
+      var stx = open ? "<span class=\"ts-open\">做到一半</span>" : last ? "最近 <b>" + fmt(ls.s) + "</b> / " + ls.m + (ls.pend ? "（待批改 " + ls.pend + " 题）" : "") + (best >= 0 && done.length > 1 ? " · 最高 " + fmt(best) : "") + " · 做过 " + done.length + " 次" : "<span class=\"muted\">没做过</span>";
+      var acts = open ? "<a class=\"btn sm\" href=\"#t/" + open.id + "\">继续</a>" : "<button type=\"button\" class=\"btn sm" + (last ? " ghost" : "") + "\" data-set-go=\"" + st.no + "\">" + (last ? "再做一次" : "开始") + "</button>";
+      if (last) acts += "<a class=\"btn ghost sm\" href=\"#t/" + last.id + "\">回看</a>";
+      var hist = done.length > 1 ? "<span class=\"ts-hist\">每次记录：" + done.map(function (t) { var x = tScore(t); return "<a href=\"#t/" + t.id + "\">" + hhmm(t.started) + " · " + (x.pend ? "待批改" : fmt(x.s) + " 分") + "</a>"; }).join("") + "</span>" : "";
+      return "<li class=\"ts-row" + (st.no === next ? " ts-next" : "") + "\" data-set=\"" + st.no + "\"><span class=\"ts-no\">第 " + st.no + " 套</span>" +
+        "<span class=\"ts-tier\"><span class=\"t-tag" + (st.hot ? " tg-hot" : "") + "\">" + esc(st.tier) + "</span>" + (st.has || []).map(function (k) { return "<span class=\"t-tag tg-" + k + "\">" + esc(LBL[k] || k) + "</span>"; }).join("") + (st.no === next ? "<span class=\"ts-sug\">建议下一套</span>" : "") + "</span>" +
+        "<span class=\"ts-what\">问答 " + lab("qa") + "<br>翻译 " + lab("tr") + "</span>" +
+        "<span class=\"ts-st\">" + stx + "</span><span class=\"ts-acts\">" + acts + "</span>" + hist + "</li>";
+    }).join("");
+  }
   function histRow(t) {
     var sc = tScore(t), st = t.abandoned ? "已放弃" : !t.finished ? "进行中" : sc.pend ? "待批改 " + sc.pend + " 题" : "";
-    return "<li><a href=\"#t/" + t.id + "\"><span class=\"th-d\">" + hhmm(t.started) + "</span><span class=\"th-m " + t.mode + "\">" + (t.kind === "drill" ? DRILLN[t.drill][0] + " · " + (t.lessons.length > 1 ? "" + allN() + "" : "L" + t.lessons[0]) + " · " : "") + (t.mode === "exam" ? "考试" : "练习") + (t.wrongFirst ? " · 错题" : "") + "</span>" +
+    return "<li><a href=\"#t/" + t.id + "\"><span class=\"th-d\">" + hhmm(t.started) + "</span><span class=\"th-m " + t.mode + "\">" + (t.kind === "unit" ? (t.set ? "第 " + t.set + " 套 · " : "随机 · ") : "") + (t.kind === "drill" ? DRILLN[t.drill][0] + " · " + (t.lessons.length > 1 ? "" + allN() + "" : "L" + t.lessons[0]) + " · " : "") + (t.mode === "exam" ? "考试" : "练习") + (t.wrongFirst ? " · 错题" : "") + "</span>" +
       "<span class=\"th-s\">" + (t.finished && !t.abandoned ? "<b>" + fmt(sc.s) + "</b> / " + sc.m : "<span class=\"muted\">— / " + sc.m + "</span>") + "</span>" +
       "<span class=\"th-x\">" + (st || "用时 " + dur(t.finished - t.started)) + "</span></a></li>";
   }
@@ -2796,8 +2878,8 @@
     var L = t.kind === "unit" ? lessonByNo(t.lesson) : null;
     CUR.lesson = L;
     var dn = t.kind === "drill" ? DRILLN[t.drill][0] + "（" + (t.lessons.length > 1 ? "" + allN() + "" : "" + LN(t.lessons[0])) + "）" : "";
-    crumbs(L ? [{ text: "" + LN(L.no), href: "#" + L.id }, { text: "单元测", href: "#test-" + L.id }, { text: hhmm(t.started) }] : [{ text: "" + XN + "模拟测", href: "#mock" }].concat(dn ? [{ text: "专项练习" }] : []).concat([{ text: hhmm(t.started) }]));
-    $("test-head").innerHTML = "<p class=\"eyebrow\">" + (L ? "" + LN(L.no) + " 单元测" : dn ? "专项练习" : "" + XN + "模拟测") + " · " + (t.mode === "exam" ? "考试模式" : "练习模式") + "</p>" +
+    crumbs(L ? [{ text: "" + LN(L.no), href: "#" + L.id }, { text: "单元测", href: "#test-" + L.id }, { text: (t.set ? "第 " + t.set + " 套 · " : "") + hhmm(t.started) }] : [{ text: "" + XN + "模拟测", href: "#mock" }].concat(dn ? [{ text: "专项练习" }] : []).concat([{ text: hhmm(t.started) }]));
+    $("test-head").innerHTML = "<div class=\"head-ic\">" + tile(dn ? "target" : L ? "clipboard-list" : "clipboard-check") + "</div><p class=\"eyebrow\">" + (L ? "" + LN(L.no) + " 单元测" + (t.set ? " · 第 " + t.set + " 套" : "") : dn ? "专项练习" : "" + XN + "模拟测") + " · " + (t.mode === "exam" ? "考试模式" : "练习模式") + "</p>" +
       "<h1>" + (L ? esc(L.en) : dn || "" + XN + "模拟测") + "</h1><p class=\"zh-title\">" + hhmm(t.started) + " 开始" + (t.mode === "exam" ? " · 限时 " + t.minutes + " 分钟" : "") + (t.wrongFirst ? " · 优先抽错题" : "") + "</p>";
     $("test-body").innerHTML = "<p class=\"load-msg\">正在加载题目……</p>";
     Promise.all(t.lessons.map(function (no) { return loadBank(lessonByNo(no)); })).then(function () {
@@ -2843,7 +2925,7 @@
         var it = t.items[i], d = dataOf(it); if (!d) { h += "<p class=\"errmsg\">这道题已不在题库中。</p>"; return; }
         h += "<article class=\"tq\" id=\"ti-" + i + "\" data-i=\"" + i + "\"><div class=\"tq-psg\" id=\"tpsg-" + i + "\"><p class=\"tq-src\">" + LN(it.lesson) + " · " + esc(d.label) + (lock ? "" : " " + tagChips(d.tags)) + "</p>" + psgHTML(d, lock) + "</div>" +
           "<div class=\"tq-ans\"><p class=\"tq-h\">" + (k === "qa" ? "第 " + (j + 1) + " 题" : "第 " + (j + 1) + " 段") + "<span class=\"t-sug\" id=\"tsug-" + i + "\"></span><span class=\"tq-sc\" id=\"tsc-" + i + "\"></span></p>" +
-          (k === "qa" ? "<p class=\"tq-q en\">" + esc(d.q) + "</p>" : "<p class=\"tq-q\">把左边的段落译成中文。</p>") +
+          (k === "qa" ? "<p class=\"tq-q en\" data-hl=\"" + esc(qKey(it.lesson, d.id)) + "\" data-n=\"0\" data-label=\"问答题 " + esc(d.label) + "\">" + esc(d.q) + "</p>" : "<p class=\"tq-q\">把左边的段落译成中文。</p>") +
           "<textarea class=\"tq-in\" data-i=\"" + i + "\" rows=\"" + (k === "qa" ? 9 : 10) + "\"" + (k === "qa" ? " lang=\"en\" spellcheck=\"true\" placeholder=\"Answer in English…\"" : " placeholder=\"写下你的译文……\"") + "></textarea>" +
           "<div class=\"tq-bar\"><span class=\"tq-wc\" id=\"twc-" + i + "\"></span>" + (!exam && !done ? "<button type=\"button\" class=\"btn sm ai-only tq-grade\" data-i=\"" + i + "\">提交批改</button><button type=\"button\" class=\"linkbtn ai-only tq-ask\" data-i=\"" + i + "\">问 AI</button>" : "") + "</div>" +
           "<div class=\"tq-fb\" id=\"tfb-" + i + "\"></div><div class=\"tq-ref\" id=\"tref-" + i + "\"></div></div></article>";
@@ -2926,6 +3008,41 @@
     var ok = [d.zh].concat(d.alt || []).some(function (x) { return zhVariants(x).indexOf(a) >= 0; });
     return ok ? 1 : null;
   }
+  /* 问答题“审题 → 定位 → 取舍 → 组织”讲解：gh 由生成器从题库 GUIDE 生成；ev = [[段落键, 原文片段, t 要用 / d 舍弃 / k 关键句]]，点“在原文中标出”临时高亮（不存为批注） */
+  function qKey(lesson, id) { return "l" + lesson + "-q-" + id; }
+  function refBody(d) { return d.refh ? "<p class=\"t-hint\">尽量照抄原文作答，<b class=\"chg\">标色</b>的是对原文的改动。</p><p class=\"en-ref\">" + d.refh + "</p>" : "<p class=\"en-ref\">" + esc(d.ref) + "</p>"; }
+  function guideHTML(d, scope) {
+    if (!d.gh) return "";
+    return "<details class=\"tr qg-box\" data-scope=\"" + esc(scope) + "\" data-ev=\"" + esc(JSON.stringify(d.ev || [])) + "\"><summary>答题思路：审题 → 定位 → 取舍 → 组织</summary>" + d.gh + "</details>";
+  }
+  function evBox(scope, key) { return scope.querySelector("[data-blk=\"" + key + "\"] .orig") || scope.querySelector(".bk-p[data-blk=\"" + key + "\"] .bk-t"); }
+  function evClear(scope) { scope.querySelectorAll("mark.ev").forEach(function (mk) { var p = mk.parentNode; while (mk.firstChild) p.insertBefore(mk.firstChild, mk); p.removeChild(mk); p.normalize(); }); }
+  function evWrap(el, s, e, cls) {
+    var pos = 0, first = null;
+    textNodes(el).forEach(function (node) {
+      var len = node.data.length, a = Math.max(s, pos), b = Math.min(e, pos + len);
+      if (a < b) {
+        var n = node;
+        if (b - pos < len) n.splitText(b - pos);
+        if (a > pos) n = n.splitText(a - pos);
+        var mk = document.createElement("mark"); mk.className = "ev ev-" + (cls || "k"); n.parentNode.insertBefore(mk, n); mk.appendChild(n); first = first || mk;
+      }
+      pos += len;
+    });
+    return first;
+  }
+  function evToggle(btn) {
+    var box = btn.closest(".qg-box"), scope = box && $(box.dataset.scope); if (!scope) return;
+    if (btn.classList.contains("on")) { evClear(scope); btn.classList.remove("on"); btn.textContent = "在原文中标出"; return; }
+    var ev = []; try { ev = JSON.parse(box.dataset.ev || "[]"); } catch (e) {}
+    evClear(scope);
+    if (scope.tagName === "DETAILS") scope.open = true;
+    var first = null;
+    ev.forEach(function (x) { var el = evBox(scope, x[0]); if (!el) return; var i = el.textContent.indexOf(x[1]); if (i < 0) return; var m = evWrap(el, i, i + x[1].length, x[2]); if (x[2] !== "d") first = first || m; });
+    btn.classList.add("on"); btn.textContent = "取消标出";
+    if (first) first.scrollIntoView({ block: "center", behavior: "smooth" });
+  }
+  document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest(".qg-ev"); if (b) { e.preventDefault(); evToggle(b); } });
   function showRef(t) { return t.mode === "practice" || !!t.finished; }
   function renderItem(t, i) {
     var it = t.items[i], d = dataOf(it); if (!d) return;
@@ -2953,12 +3070,12 @@
       }
     }
     var refEl = $("tref-" + i);
-    if (refEl) refEl.innerHTML = showRef(t) ? refHTML(it, d, !!t.finished) : "";
+    if (refEl) { var gOpen = !!refEl.querySelector(".qg-box[open]"); if (refEl.querySelector(".qg-ev.on") && $("tpsg-" + i)) evClear($("tpsg-" + i)); refEl.innerHTML = showRef(t) ? refHTML(it, d, !!t.finished, i) : ""; if (gOpen && refEl.querySelector(".qg-box")) refEl.querySelector(".qg-box").open = true; }
     var ta = document.querySelector(".tq-in[data-i=\"" + i + "\"]"); if (ta && document.activeElement !== ta) ta.value = it.ans || "";
   }
-  function refHTML(it, d, open) {
-    if (it.t === "qa") return "<details class=\"tr\"" + (open ? " open" : "") + "><summary>评分要点与参考答案</summary><ol class=\"tq-pts\">" + d.points.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ol>" +
-      "<p class=\"t-hint\">评分：要点 " + QR.points + " 分 + 课文依据 " + QR.evidence + " 分 + 英文表达 " + QR.language + " 分。</p><p class=\"en-ref\">" + esc(d.ref) + "</p></details>";
+  function refHTML(it, d, open, i) {
+    if (it.t === "qa") return guideHTML(d, "tpsg-" + i) + "<details class=\"tr\"" + (open ? " open" : "") + "><summary>评分要点与参考答案</summary><ol class=\"tq-pts\">" + d.points.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ol>" +
+      "<p class=\"t-hint\">评分：要点 " + QR.points + " 分 + 课文依据 " + QR.evidence + " 分 + 英文表达 " + QR.language + " 分。</p>" + refBody(d) + "</details>";
     var h = "<details class=\"tr\"" + (open ? " open" : "") + "><summary>参考译文" + (d.teach.length ? "与" + LBL.notes : "") + "</summary><p class=\"zh\">" + esc(d.zh) + "</p>" + (d.note ? "<p class=\"t-hint\">" + esc(d.note) + "</p>" : "");
     if (d.teach.length) h += "<div class=\"tq-teach\"><h5>" + LBL.notes + "里讲到的</h5>" + d.teach.map(function (x) {
       return "<div class=\"tt-item\"><p class=\"en\">" + esc(x.en) + "</p>" + x.zh.map(function (z) { return "<p class=\"tt-zh\">" + esc(z) + "</p>"; }).join("") + (x.note ? "<p class=\"muted\">" + esc(x.note) + "</p>" : "") + "</div>";
@@ -3315,7 +3432,7 @@
   function showBankBrowse(L) {
     stopTick(); showView("test"); CUR.lesson = L; CUR.part = null; TCUR = null; PARAS = {};
     crumbs([{ text: "" + LN(L.no), href: "#" + L.id }, { text: "单元测", href: "#test-" + L.id }, { text: "问答题库" }]);
-    $("test-head").innerHTML = "<p class=\"eyebrow\">" + CO.title + " · " + LN(L.no) + " 问答题库</p><h1>" + esc(L.en) + "</h1><p class=\"zh-title\">" + esc(L.zh) + " · 阅读与问答题通读</p>";
+    $("test-head").innerHTML = "<div class=\"head-ic\">" + tile("file-text") + "</div><p class=\"eyebrow\">" + CO.title + " · " + LN(L.no) + " 问答题库</p><h1>" + esc(L.en) + "</h1><p class=\"zh-title\">" + esc(L.zh) + " · 阅读与问答题通读</p>";
     var body = $("test-body"); body.classList.remove("t-exam");
     body.innerHTML = "<p class=\"load-msg\">正在加载……</p>";
     loadBank(L).then(function (b) {
@@ -3326,8 +3443,8 @@
           var s = st[L.no + "|" + q.id];
           return "<li class=\"bk\" id=\"bk-" + q.id + "\"><p class=\"bk-h\"><span class=\"mono\">" + (i + 1) + "</span>" + esc(q.label) + tagChips(q.tags) + (s ? "<span class=\"bk-sc\">上次 " + fmt(s.last * QP) + " / " + QP + "</span>" : "") + "</p>" +
             "<p class=\"bk-q en\">" + esc(q.q) + "</p>" +
-            "<details class=\"tr\"><summary>课文段落</summary>" + q.paras.map(function (p) { return "<p class=\"bk-p\"><span class=\"tp-n\">" + esc(p.label) + "</span>" + esc(p.text) + "</p>"; }).join("") + "</details>" +
-            "<details class=\"tr\"><summary>评分要点与参考答案</summary><ol class=\"tq-pts\">" + q.points.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ol><p class=\"en-ref\">" + esc(q.ref) + "</p></details></li>";
+            "<details class=\"tr bk-ps\" id=\"bkp-" + q.id + "\"><summary>课文段落</summary>" + q.paras.map(function (p) { return "<p class=\"bk-p\" data-blk=\"" + esc(p.key) + "\"><span class=\"tp-n\">" + esc(p.label) + "</span><span class=\"bk-t\">" + esc(p.text) + "</span></p>"; }).join("") + "</details>" +
+            guideHTML(q, "bkp-" + q.id) + "<details class=\"tr\"><summary>评分要点与参考答案</summary><ol class=\"tq-pts\">" + q.points.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ol>" + refBody(q) + "</details></li>";
         }).join("") + "</ol>";
     }).catch(function () { body.innerHTML = "<p class=\"load-msg\">题库没有加载出来，请刷新再试。</p>"; });
     window.scrollTo(0, 0);
@@ -3366,6 +3483,9 @@
     try { data = JSON.parse($("hw-data").textContent); } catch (e) { return; }
     var st = HWS["l" + no] || (HWS["l" + no] = { ans: [], sc: [], fb: [], shown: false, updated: 0 });
     ["ans", "sc", "fb"].forEach(function (k) { if (!Array.isArray(st[k])) st[k] = []; });
+    // rd[i]：看过全部答案之后又单独重做的题，参考答案先收起（旧记录没有这一项，按空数组处理）
+    if (!Array.isArray(st.rd)) st.rd = [];
+    var seen = function (i) { return st.shown && !st.rd[i]; };
     var tot = function () {
       var n = 0, s = 0; data.forEach(function (_, i) { if (st.sc[i] != null) { n++; s += st.sc[i]; } });
       $("hw-tot").innerHTML = n ? "已批改 " + n + " / " + data.length + " · 得分 <b>" + fmt(s) + "</b> / " + data.length : "";
@@ -3374,22 +3494,35 @@
       var d = data[i], sc = st.sc[i], el = $("hsc" + no + "-" + i), fb = $("hfb" + no + "-" + i), li = $("hw" + no + "-" + i);
       li.classList.toggle("ok", sc === 1); li.classList.toggle("bad", sc != null && sc < 1);
       el.innerHTML = sc != null ? "<b>" + fmt(sc) + "</b> / 1" : "";
-      if (sc == null && !st.shown) { fb.innerHTML = ""; return; }
+      if (sc == null && !seen(i)) { fb.innerHTML = ""; return; }
       var v = sc == null ? "" : sc >= 1 ? "<span class=\"v-ok\">✓ 正确</span>　" : sc > 0 ? "<span class=\"v-half\">½ 基本对</span>　" : "<span class=\"v-bad\">✗ " + (str(st.ans[i]).trim() ? "不对" : "没有作答") + "</span>　";
       fb.innerHTML = v + "参考：<b class=\"en\">" + esc(d.en) + "</b>" + (d.alt.length ? "<span class=\"muted\">；也可：<span class=\"en\">" + esc(d.alt.join("; ")) + "</span></span>" : "") +
         "<span class=\"muted\">　出处 " + srcLink(no, d.src) + "</span>" + (st.fb[i] ? "<p>" + esc(st.fb[i]) + "</p>" : "") + (d.note ? "<p class=\"muted\">" + esc(d.note).replace(/\[¶(\d+)\]/g, function (_, n) { return "<a class=\"pk-link\" href=\"#\" data-peek=\"" + no + "|" + n + "\">¶" + n + "</a>"; }) + "</p>" : "") +
-        "<p><button type=\"button\" class=\"linkbtn2 hw-add\" data-i=\"" + i + "\">收入表达本</button></p>";
+        "<p class=\"hw-acts\"><button type=\"button\" class=\"linkbtn2 hw-add\" data-i=\"" + i + "\">收入表达本</button><button type=\"button\" class=\"linkbtn2 hw-redo1\" data-i=\"" + i + "\">重做这题</button></p>";
       var b = fb.querySelector(".hw-add"), has = VOCAB.some(function (v) { return v.sel === d.en && Number(v.lesson) === no; });
       b.textContent = has ? "已收录" : "收入表达本"; b.disabled = has;
     };
     box.querySelectorAll(".hwt-in").forEach(function (inp) {
       var i = +inp.dataset.i;
       inp.value = st.ans[i] || "";
-      inp.addEventListener("input", function () { st.ans[i] = inp.value; if (st.sc[i] != null) { st.sc[i] = null; st.fb[i] = ""; row(i); tot(); } persistHw(no, true); });
+      inp.addEventListener("input", function () { st.ans[i] = inp.value; if (st.sc[i] != null) { st.sc[i] = null; st.fb[i] = ""; row(i); tot(); wrongBtn(); } persistHw(no, true); });
       inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); var nx = box.querySelector(".hwt-in[data-i=\"" + (i + 1) + "\"]"); if (nx) nx.focus(); } });
     });
     data.forEach(function (_, i) { row(i); }); tot();
+    var redo = function (list) {
+      list.forEach(function (i) {
+        st.ans[i] = ""; st.sc[i] = null; st.fb[i] = ""; if (st.shown) st.rd[i] = true;
+        var inp = box.querySelector(".hwt-in[data-i=\"" + i + "\"]"); if (inp) inp.value = "";
+        row(i);
+      });
+      persistHw(no); tot(); wrongBtn();
+    };
+    var wrongList = function () { return data.map(function (_, i) { return i; }).filter(function (i) { return st.sc[i] != null ? st.sc[i] < 1 : seen(i); }); };
+    var wrongBtn = function () { var b = $("hw-redo-wrong"); if (b) b.hidden = !wrongList().length; };
+    wrongBtn();
     box.addEventListener("click", function (e) {
+      var r = e.target.closest(".hw-redo1");
+      if (r) { var ri = +r.dataset.i; redo([ri]); var ip = box.querySelector(".hwt-in[data-i=\"" + ri + "\"]"); if (ip) ip.focus(); return; }
       var b = e.target.closest(".hw-add"); if (!b || b.disabled) return;
       var i = +b.dataset.i, d = data[i], n = srcN(d.src) || 1;
       var item = { id: "v" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kind: "expr", lesson: no, n: n, label: srcN(d.src) ? "¶" + n : "课后作业", key: pkey(no, n), pos: 0,
@@ -3397,13 +3530,20 @@
         card: { kind: "expr", headword: d.en, meaning: d.zh, usage: (d.alt.length ? "也可：" + d.alt.join("; ") + "。" : "") + "出处：" + LN(no) + " " + d.src, examples: [], collocations: [] } };
       VOCAB.push(item); persistVocab(item); renderBooks(); row(i);
     });
-    $("hw-show").addEventListener("click", function () { st.shown = true; persistHw(no); data.forEach(function (_, i) { row(i); }); });
+    $("hw-show").addEventListener("click", function () { st.shown = true; st.rd = []; persistHw(no); data.forEach(function (_, i) { row(i); }); wrongBtn(); });
+    $("hw-redo-wrong").addEventListener("click", function () {
+      var b = $("hw-redo-wrong"), w = wrongList(); if (!w.length) return;
+      if (!b.classList.contains("armed")) { b.classList.add("armed"); b.textContent = "清空 " + w.length + " 道错题，再点一次确认"; setTimeout(function () { b.classList.remove("armed"); b.textContent = "只重做错题"; }, 3500); return; }
+      b.classList.remove("armed"); b.textContent = "只重做错题";
+      redo(w);
+      var ip = box.querySelector(".hwt-in[data-i=\"" + w[0] + "\"]"); if (ip) ip.focus();
+    });
     $("hw-reset").addEventListener("click", function () {
       var b = $("hw-reset"); if (!b.classList.contains("armed")) { b.classList.add("armed"); b.textContent = "确定清空？再点一次"; return; }
-      b.classList.remove("armed"); b.textContent = "清空重做";
-      st.ans = []; st.sc = []; st.fb = []; st.shown = false; persistHw(no);
+      b.classList.remove("armed"); b.textContent = "全部清空重做";
+      st.ans = []; st.sc = []; st.fb = []; st.shown = false; st.rd = []; persistHw(no);
       box.querySelectorAll(".hwt-in").forEach(function (inp) { inp.value = ""; });
-      data.forEach(function (_, i) { row(i); }); tot();
+      data.forEach(function (_, i) { row(i); }); tot(); wrongBtn();
     });
     $("hw-grade").addEventListener("click", function () {
       var need = [];
@@ -3414,7 +3554,7 @@
         if ([d.en].concat(d.alt).some(function (x) { return normEn(x) === a; })) { st.sc[i] = 1; st.fb[i] = "与参考译法一致。"; row(i); }
         else need.push(i);
       });
-      tot(); persistHw(no);
+      tot(); persistHw(no); wrongBtn();
       if (!need.length) return;
       if (!AI.sample) return;
       var gb = $("hw-grade"); gb.disabled = true; gb.textContent = "批改中……";
@@ -3436,7 +3576,7 @@
       }, function (e) {
         $("hw-tot").innerHTML = "<span class=\"errmsg\">" + esc(errCopy(e)) + "</span>";
         if (hardOff(e)) aiOff();
-      }).then(function () { gb.disabled = false; gb.textContent = "批改"; need.forEach(function (i) { row(i); }); if (!$("hw-tot").querySelector(".errmsg")) tot(); });
+      }).then(function () { gb.disabled = false; gb.textContent = "批改"; need.forEach(function (i) { row(i); }); if (!$("hw-tot").querySelector(".errmsg")) tot(); wrongBtn(); });
     });
   }
 
@@ -3599,7 +3739,7 @@
   function showGlossAll() {
     stopTick(); showView("test"); CUR.lesson = null; CUR.part = null; TCUR = null; PARAS = {};
     crumbs([{ text: "" + XN + "模拟测", href: "#mock" }, { text: "" + allN() + "术语总复习" }]);
-    $("test-head").innerHTML = "<p class=\"eyebrow\">" + CO.title + " · " + XN + "复习</p><h1>" + allN() + "术语总复习</h1><p class=\"zh-title\">" + examLessons().map(function (x) { return "" + LN(x.no); }).join("、") + " 的术语表与闪卡</p>";
+    $("test-head").innerHTML = "<div class=\"head-ic\">" + tile("layers") + "</div><p class=\"eyebrow\">" + CO.title + " · " + XN + "复习</p><h1>" + allN() + "术语总复习</h1><p class=\"zh-title\">" + examLessons().map(function (x) { return "" + LN(x.no); }).join("、") + " 的术语表与闪卡</p>";
     var body = $("test-body"); body.classList.remove("t-exam");
     body.innerHTML = "<p class=\"t-note\">" + XN + "第一题是术语英译汉。这里把" + allN() + "题库里的全部术语合在一起；闪卡进度与各课“术语与复习”里的术语表共用，左边圆点表示掌握程度。</p><div class=\"gl-app\" id=\"gl-app\" data-gloss=\"all\"><p class=\"load-msg\">正在加载术语……</p></div>";
     initGloss($("gl-app"));
