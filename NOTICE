@@ -25,6 +25,15 @@ https://github.com/ziyun02/legal-english-reader 和许可协议链接，并说�
    依《中华人民共和国著作权法》第五条，法律、法规及其官方正式译文不适用著作权法。
    示范课讲解中引用的其他法条，出处见各条讲解。
 
+3. 界面小图标：Lucide（https://lucide.dev），ISC License，
+   Copyright (c) Lucide Icons and Contributors。图形定义在 shell.html 顶部，许可声明随之保留：
+   Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee
+   is hereby granted, provided that the above copyright notice and this permission notice appear in all copies.
+   THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE.
+
+4. 界面字体名称：Source Serif 4、Hanken Grotesk、JetBrains Mono、Noto Serif SC 均为 SIL Open Font License 字体。
+   本仓库不包含、也不从网上加载这些字体文件；使用者电脑上装了就会用到，没装就显示系统字体。
+
 上述材料不受本仓库许可协议的“非商业性使用”“相同方式共享”条件约束；
 但示范课对它们的选段、讲解、译文、题目属于本仓库的作品，仍按 CC BY-NC-SA 4.0 授权。
 

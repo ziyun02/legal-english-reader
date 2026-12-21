@@ -100,8 +100,6 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 
 /* ---- highlights & notes ---- */
 :root { --hy: rgba(255, 208, 0, .42); --hg: rgba(46, 184, 92, .30); --hr: rgba(240, 64, 52, .26); }
-@media (prefers-color-scheme: dark) { :root { --hy: rgba(255, 208, 0, .34); --hg: rgba(70, 210, 120, .30); --hr: rgba(255, 96, 86, .34); } }
-:root[data-theme="dark"] { --hy: rgba(255, 208, 0, .34); --hg: rgba(70, 210, 120, .30); --hr: rgba(255, 96, 86, .34); }
 mark.hl { color: inherit; border-radius: 2px; cursor: pointer; padding: 0; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 mark.hl.c-y { background: var(--hy); } mark.hl.c-g { background: var(--hg); } mark.hl.c-r { background: var(--hr); }
 mark.hl.has-note.end::after { content: "✎"; font: 600 .66em var(--f-ui); font-style: normal; vertical-align: super; color: var(--accent); margin-left: 1px; }
@@ -928,8 +926,6 @@ details.steps[open] > summary::before { content: "－"; }
 b.chg { font-weight: inherit; background: color-mix(in srgb, var(--g) 18%, transparent); border-bottom: 2px solid var(--g); padding: 0 1px; }
 mark.ev { color: inherit; padding: 0; }
 :root { --qg: #0e7c86; }
-:root[data-theme="dark"] { --qg: #5fc4cc; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --qg: #5fc4cc; } }
 mark.ev-t { background: color-mix(in srgb, var(--qg) 14%, transparent); }
 mark.ev-k { background: color-mix(in srgb, var(--qg) 30%, transparent); box-shadow: inset 0 -2px 0 var(--qg); }
 mark.ev-d, mark.ev-t mark.ev-d { background: color-mix(in srgb, var(--muted) 18%, transparent); color: var(--muted); text-decoration: line-through; box-shadow: none; font-weight: inherit; }
@@ -939,6 +935,50 @@ mark.ev-d, mark.ev-t mark.ev-d { background: color-mix(in srgb, var(--muted) 18%
 .qg-sub { margin: 6px 0 0 !important; font-size: 13px; color: var(--muted); }
 .qg-drop s { color: var(--muted); }
 .qg-ev.on { color: var(--g); }
+
+/* ---- 暖白纸本风（2026-12-17）：只改外观，不动结构与交互 ---- */
+body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+a { text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.topbar, .bar { background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.topbar { position: relative; z-index: 21; }
+.cover h1 { font-style: normal; letter-spacing: -.01em; }
+.l-no, .pn, .qn { font-style: normal; color: var(--ink); }
+.home-h h1 { letter-spacing: .02em; }
+/* 按钮：主按钮墨黑、次按钮细边框；悬停只变色 */
+.btn { border-radius: 8px; padding: 5px 13px; background: var(--ink); border-color: var(--ink); color: var(--bg); transition: background .18s var(--ease), border-color .18s var(--ease), color .18s var(--ease); }
+.btn:hover { background: color-mix(in srgb, var(--ink) 82%, var(--bg)); }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line-strong); }
+.btn.ghost:hover { background: var(--card-hover); }
+.lesson-row:hover .l-go { background: var(--accent); border-color: var(--accent); color: #fff; filter: none; }
+.chip, .chip-st { border-radius: 999px; }
+/* 卡片：首页每课、模拟测入口 */
+.lessons { padding-top: 12px; }
+.lessons > li { border-radius: 16px; padding: 4px 24px; margin-block: 12px; background: var(--card); transition: background .2s var(--ease); }
+.lessons > li:hover { background: var(--card-hover); }
+.lessons > li .lesson-row, .lessons > li .l-unit { border-bottom: none; }
+.home-mock { border-radius: 16px; border: 1px solid var(--rule); border-left-width: 1px; margin: 8px 0 56px; }
+@media (max-width: 560px) { .lessons > li { padding: 2px 14px; border-radius: 12px; } }
+/* 圆角与过渡 */
+.zh, .qx, .opt, .fc { border-radius: 12px; }
+.opt { transition: border-color .15s var(--ease), background .15s var(--ease); }
+.opt:hover { border-color: var(--line-strong); }
+summary::before { border-radius: 6px; }
+.meter i { background: var(--accent); }
+/* 高频搭配原来借用主色，主色改成陶土橙后会和“法律术语”混淆，改用墨灰 */
+.m.c { box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--ink) 70%, transparent); }
+.k-c { --c: var(--ink); }
+.chip.k-c i { border-bottom-color: var(--ink); }
+/* 小图标（Lucide，ISC 许可；图形定义在 shell.html 顶部） */
+.ic { width: 1em; height: 1em; flex: none; vertical-align: -.125em; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.ic-tile { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); flex: none; }
+.ic-tile .ic { width: 21px; height: 21px; }
+.ic-tile.sm { width: 28px; height: 28px; border-radius: 8px; }
+.ic-tile.sm .ic { width: 16px; height: 16px; }
+.l-no .ic-tile { margin-bottom: 10px; }
+.head-ic { margin-bottom: 12px; }
+.hm-l h2 { display: flex; align-items: center; gap: 12px; }
+.part-row h3 .ic-tile { align-self: center; }
+.part-row h3 .mono { font-weight: 400; color: var(--muted); }
 
 /* 临时精读 */
 .home-scr { margin: 28px 0 8px; border-left-color: var(--muted); }

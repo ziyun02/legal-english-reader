@@ -376,7 +376,7 @@
       tDone += pr.done; tTotal += pr.total; readyParts += pr.ready; allParts += L.parts.length;
       var li = document.createElement("li");
       var pct = pr.total ? Math.round(pr.done / pr.total * 100) : 0;
-      li.innerHTML = "<a class=\"lesson-row\" href=\"#" + L.id + "\"><div class=\"l-no\"><small>" + esc(CO.lessonLabel.replace(/\s*\{no\}\s*/, " ").trim()) + "</small>" + esc(L.shown != null ? L.shown : L.no) + "</div><div class=\"l-body\">" +
+      li.innerHTML = "<a class=\"lesson-row\" href=\"#" + L.id + "\"><div class=\"l-no\">" + tile(L.icon || "book-open") + "<small>" + esc(CO.lessonLabel.replace(/\s*\{no\}\s*/, " ").trim()) + "</small>" + esc(L.shown != null ? L.shown : L.no) + "</div><div class=\"l-body\">" +
         "<div class=\"l-en\">" + esc(L.en) + "</div><div class=\"l-zh\">" + esc(L.zh) + "</div>" +
         "<div class=\"l-meta\"><span>" + L.parts.length + " 个部分 · 已上线 " + pr.ready + "</span>" +
         (pr.total ? "<span><span class=\"meter\"><i style=\"width:" + pct + "%\"></i></span> 已练 " + pr.done + " / " + pr.total + " 段</span>" : "<span class=\"chip-st plan\">" + esc(L.note || "制作中") + "</span>") +
@@ -384,7 +384,7 @@
       list.appendChild(li);
     });
     var mk = $("home-mock"), ml = testsFor("mock"), mlast = ml.filter(function (t) { return t.finished && !t.abandoned; })[0], bl = examLessons();
-    mk.innerHTML = "<div class=\"hm-l\"><p class=\"eyebrow\">Final · Mock Exam</p><h2>" + XN + "模拟测</h2><p>按" + XN + "题型：" + (EX.terms.core + EX.terms.ext) + " 道" + EX.terms.title + " + " + EX.qa.n + " 道" + EX.qa.title + " + " + EX.trans.n + " 题" + EX.trans.title + "，满分 " + (EX.terms.core + EX.terms.ext + EX.qa.n * QP + EX.trans.n * TP) + " 分，默认 " + EX.minutes + " 分钟，考试模式。从 " +
+    mk.innerHTML = "<div class=\"hm-l\"><p class=\"eyebrow\">Final · Mock Exam</p><h2>" + tile("clipboard-check", "sm") + XN + "模拟测</h2><p>按" + XN + "题型：" + (EX.terms.core + EX.terms.ext) + " 道" + EX.terms.title + " + " + EX.qa.n + " 道" + EX.qa.title + " + " + EX.trans.n + " 题" + EX.trans.title + "，满分 " + (EX.terms.core + EX.terms.ext + EX.qa.n * QP + EX.trans.n * TP) + " 分，默认 " + EX.minutes + " 分钟，考试模式。从 " +
       (bl.length ? bl.map(function (x) { return "" + LN(x.no); }).join("、") : "（暂无）") + " 抽题，大题按课分配，每课都会考到。另有专项练习、成绩分析、纸质试卷和" + allN() + "术语总复习。</p>" +
       (ml.length ? "<p class=\"hm-rec\">已做 " + ml.length + " 套" + (mlast ? " · 最近一次 " + fmt(tScore(mlast).s) + " / " + tScore(mlast).m : "") + "</p>" : "") + "</div>" +
       (bl.length ? "<a class=\"btn\" href=\"#mock\">进入模拟测</a>" : "");
@@ -392,6 +392,9 @@
     if (!keep) window.scrollTo(0, 0);
   }
 
+  function ic(n) { return "<svg class=\"ic\" aria-hidden=\"true\"><use href=\"#i-" + n + "\"/></svg>"; }
+  function tile(n, cls) { return "<span class=\"ic-tile" + (cls ? " " + cls : "") + "\">" + ic(n) + "</span>"; }
+  function partIcon(p) { return { practice: "pencil-line", tw: "languages", review: "layers", hw: "notebook-pen" }[p.kind] || (p.case || /^判例/.test(p.title) ? "gavel" : "book-open"); }
   function unitLine(L) {
     if (!L.bank) return "<div class=\"l-unit\"><span class=\"lu-lab\">单元测</span>" + (L.offExam ? "<span class=\"lu-meta\">不在考试范围，暂不出题</span>" : "<span class=\"chip-st plan\">题库制作中</span>") + "</div>";
     var ts = testsFor("unit", L.no), last = ts.filter(function (t) { return t.finished && !t.abandoned; })[0], open = ts.filter(function (t) { return !t.finished; })[0];
@@ -405,7 +408,7 @@
     showView("lesson"); CUR.lesson = L; CUR.part = null;
     crumbs([{ text: "" + LN(L.no) }]);
     var pr = lessonProgress(L);
-    $("lesson-head").innerHTML = "<p class=\"eyebrow\">" + CO.title + " · " + LN(L.no) + "</p><h1>" + esc(L.en) + "</h1><p class=\"zh-title\">" + esc(L.zh) + "</p>" +
+    $("lesson-head").innerHTML = "<div class=\"head-ic\">" + tile(L.icon || "book-open") + "</div><p class=\"eyebrow\">" + CO.title + " · " + LN(L.no) + "</p><h1>" + esc(L.en) + "</h1><p class=\"zh-title\">" + esc(L.zh) + "</p>" +
       (L.note ? "<p class=\"note\">" + esc(L.note) + "</p>" : "");
     var acts = $("lesson-acts"); acts.innerHTML = "";
     var stat = document.createElement("span"); stat.className = "empty";
@@ -427,7 +430,7 @@
         keys.forEach(function (k) { var vs = (STATE[k] || blank()).versions, last = vs[vs.length - 1]; if (last && last.fb) { done++; sum += Number(last.fb.score) || 0; } });
         ps = "<p class=\"pstats\">" + (p.sets ? quizLine(p) + " · 推荐试译 " : "已练 ") + done + " / " + keys.length + " 段" + (done ? " · 平均得分 " + fmt(sum / done) : "") + "</p>";
       }
-      li.innerHTML = "<span class=\"idx\">" + (p.idx < 10 ? "0" : "") + p.idx + "</span><div><h3>" + esc(p.title) + (p.range ? " <span class=\"mono\">" + esc(p.range) + "</span>" : "") +
+      li.innerHTML = "<span class=\"idx\">" + (p.idx < 10 ? "0" : "") + p.idx + "</span><div><h3>" + tile(partIcon(p), "sm") + esc(p.title) + (p.range ? " <span class=\"mono\">" + esc(p.range) + "</span>" : "") +
         " <span class=\"chip-st " + stt[1] + "\">" + stt[0] + "</span></h3><p class=\"sub\">" + (p.subEn ? "<span class=\"en\">" + esc(p.sub) + "</span>" : esc(p.sub)) + "</p>" + ps + "</div>" +
         (p.status === "ready" ? "<a class=\"btn go\" href=\"#" + p.id + "\">进入学习</a>" : "<span></span>");
       list.appendChild(li);
@@ -446,7 +449,7 @@
       return "<li" + (now ? " class=\"now\"" : "") + "><span class=\"st\">" + (q.idx < 10 ? "0" : "") + q.idx + "</span><span>" +
         (q.status === "ready" && !now ? "<a href=\"#" + q.id + "\">" + label + "</a>" : label) + "</span><span class=\"st\">" + (now ? "本页" : stt[0]) + "</span></li>";
     }).join("");
-    $("part-head").innerHTML = "<div><p class=\"eyebrow\">" + CO.title + " · " + LN(L.no) + "</p><h1>" + esc(L.en) + "</h1><p class=\"zh-title\">" + esc(L.zh) + " · " + esc(p.title) + "</p></div>" +
+    $("part-head").innerHTML = "<div><div class=\"head-ic\">" + tile(partIcon(p)) + "</div><p class=\"eyebrow\">" + CO.title + " · " + LN(L.no) + "</p><h1>" + esc(L.en) + "</h1><p class=\"zh-title\">" + esc(L.zh) + " · " + esc(p.title) + "</p></div>" +
       "<ol class=\"batches\" aria-label=\"本讲各部分\">" + items + "</ol>";
     var body = $("part-body");
     PARAS = {}; CUR.keys = [];
@@ -2461,7 +2464,7 @@
   function showScratch() {
     showView("part"); CUR.lesson = SCR_L; CUR.part = SCR_P;
     crumbs([{ text: "临时精读" }]);
-    $("part-head").innerHTML = "<div><p class=\"eyebrow\">" + esc(CO.title) + " · 临时精读</p><h1>临时精读</h1><p class=\"zh-title\">粘贴任意英文段落，AI 当场逐句标注、讲解，给参考译文</p></div>";
+    $("part-head").innerHTML = "<div><div class=\"head-ic\">" + tile("scroll-text") + "</div><p class=\"eyebrow\">" + esc(CO.title) + " · 临时精读</p><h1>临时精读</h1><p class=\"zh-title\">粘贴任意英文段落，AI 当场逐句标注、讲解，给参考译文</p></div>";
     PARAS = {}; CUR.keys = [];
     $("progress").innerHTML = PROG_HTML; $("progress").classList.remove("pq");
     $("toggle-exam").hidden = true;
@@ -2730,7 +2733,7 @@
     var mock = !L, kind = mock ? "mock" : "unit", spec = TSPEC[kind], bl = examLessons();
     crumbs(mock ? [{ text: "" + XN + "模拟测" }] : [{ text: "" + LN(L.no), href: "#" + L.id }, { text: "单元测" }]);
     var max = spec.core + spec.ext + spec.qa * QP + spec.tr * TP;
-    $("test-head").innerHTML = "<p class=\"eyebrow\">" + CO.title + " · " + (mock ? "" + XN + "模拟" : "" + LN(L.no) + " 单元测") + "</p><h1>" + (mock ? "" + XN + "模拟测" : esc(L.en)) + "</h1>" +
+    $("test-head").innerHTML = "<div class=\"head-ic\">" + tile(mock ? "clipboard-check" : "clipboard-list") + "</div><p class=\"eyebrow\">" + CO.title + " · " + (mock ? "" + XN + "模拟" : "" + LN(L.no) + " 单元测") + "</p><h1>" + (mock ? "" + XN + "模拟测" : esc(L.en)) + "</h1>" +
       "<p class=\"zh-title\">" + (mock ? "按" + XN + "题型出题，从各课题库中抽取" : esc(L.zh) + " · 单元测") + "</p>";
     var body = $("test-body");
     if (!mock && !L.bank) { body.innerHTML = "<p class=\"load-msg\">这一课的题库还在制作中，做好后这里就可以开始单元测。</p>"; return; }
@@ -2876,7 +2879,7 @@
     CUR.lesson = L;
     var dn = t.kind === "drill" ? DRILLN[t.drill][0] + "（" + (t.lessons.length > 1 ? "" + allN() + "" : "" + LN(t.lessons[0])) + "）" : "";
     crumbs(L ? [{ text: "" + LN(L.no), href: "#" + L.id }, { text: "单元测", href: "#test-" + L.id }, { text: (t.set ? "第 " + t.set + " 套 · " : "") + hhmm(t.started) }] : [{ text: "" + XN + "模拟测", href: "#mock" }].concat(dn ? [{ text: "专项练习" }] : []).concat([{ text: hhmm(t.started) }]));
-    $("test-head").innerHTML = "<p class=\"eyebrow\">" + (L ? "" + LN(L.no) + " 单元测" + (t.set ? " · 第 " + t.set + " 套" : "") : dn ? "专项练习" : "" + XN + "模拟测") + " · " + (t.mode === "exam" ? "考试模式" : "练习模式") + "</p>" +
+    $("test-head").innerHTML = "<div class=\"head-ic\">" + tile(dn ? "target" : L ? "clipboard-list" : "clipboard-check") + "</div><p class=\"eyebrow\">" + (L ? "" + LN(L.no) + " 单元测" + (t.set ? " · 第 " + t.set + " 套" : "") : dn ? "专项练习" : "" + XN + "模拟测") + " · " + (t.mode === "exam" ? "考试模式" : "练习模式") + "</p>" +
       "<h1>" + (L ? esc(L.en) : dn || "" + XN + "模拟测") + "</h1><p class=\"zh-title\">" + hhmm(t.started) + " 开始" + (t.mode === "exam" ? " · 限时 " + t.minutes + " 分钟" : "") + (t.wrongFirst ? " · 优先抽错题" : "") + "</p>";
     $("test-body").innerHTML = "<p class=\"load-msg\">正在加载题目……</p>";
     Promise.all(t.lessons.map(function (no) { return loadBank(lessonByNo(no)); })).then(function () {
@@ -3429,7 +3432,7 @@
   function showBankBrowse(L) {
     stopTick(); showView("test"); CUR.lesson = L; CUR.part = null; TCUR = null; PARAS = {};
     crumbs([{ text: "" + LN(L.no), href: "#" + L.id }, { text: "单元测", href: "#test-" + L.id }, { text: "问答题库" }]);
-    $("test-head").innerHTML = "<p class=\"eyebrow\">" + CO.title + " · " + LN(L.no) + " 问答题库</p><h1>" + esc(L.en) + "</h1><p class=\"zh-title\">" + esc(L.zh) + " · 阅读与问答题通读</p>";
+    $("test-head").innerHTML = "<div class=\"head-ic\">" + tile("file-text") + "</div><p class=\"eyebrow\">" + CO.title + " · " + LN(L.no) + " 问答题库</p><h1>" + esc(L.en) + "</h1><p class=\"zh-title\">" + esc(L.zh) + " · 阅读与问答题通读</p>";
     var body = $("test-body"); body.classList.remove("t-exam");
     body.innerHTML = "<p class=\"load-msg\">正在加载……</p>";
     loadBank(L).then(function (b) {
@@ -3736,7 +3739,7 @@
   function showGlossAll() {
     stopTick(); showView("test"); CUR.lesson = null; CUR.part = null; TCUR = null; PARAS = {};
     crumbs([{ text: "" + XN + "模拟测", href: "#mock" }, { text: "" + allN() + "术语总复习" }]);
-    $("test-head").innerHTML = "<p class=\"eyebrow\">" + CO.title + " · " + XN + "复习</p><h1>" + allN() + "术语总复习</h1><p class=\"zh-title\">" + examLessons().map(function (x) { return "" + LN(x.no); }).join("、") + " 的术语表与闪卡</p>";
+    $("test-head").innerHTML = "<div class=\"head-ic\">" + tile("layers") + "</div><p class=\"eyebrow\">" + CO.title + " · " + XN + "复习</p><h1>" + allN() + "术语总复习</h1><p class=\"zh-title\">" + examLessons().map(function (x) { return "" + LN(x.no); }).join("、") + " 的术语表与闪卡</p>";
     var body = $("test-body"); body.classList.remove("t-exam");
     body.innerHTML = "<p class=\"t-note\">" + XN + "第一题是术语英译汉。这里把" + allN() + "题库里的全部术语合在一起；闪卡进度与各课“术语与复习”里的术语表共用，左边圆点表示掌握程度。</p><div class=\"gl-app\" id=\"gl-app\" data-gloss=\"all\"><p class=\"load-msg\">正在加载术语……</p></div>";
     initGloss($("gl-app"));
