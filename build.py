@@ -536,7 +536,62 @@ def build_bank(L):
         assert v in ids_all, (k, v)
         if k in ids_all: del alias[k]  # 旧说法作为课文标注术语仍在题库里，就不用转指
     out = {"lesson": no, "terms": terms, "trans": trans, "qa": qa, "alias": alias}
+    out["sets"] = make_sets(out)
     print(f"bank L{no}: terms {len(terms)} (core {sum(1 for t in terms if t['lv']=='c')}, auto {auto}), trans {len(trans)}, qa {len(qa)}")
+    return out
+
+# 固定套题（单元测）：每课最多 sets.n 套（course.py 的 exam.sets），每套放 sets.terms 个术语、sets.qa 道问答、sets.tr 段英译汉。
+# 前 sets.hot 套是“押题卷”（名称见 sets.hot_name）：按考点优先级取最靠前的题（作业原题 → 课堂重点〔有老师译文的翻译更靠前〕→ 术语解说 → 其余正文 → 判例），
+# 再按课文顺序轮流分到各套，让每套覆盖课文前、中、后各部分；其余几套是“巩固卷”（sets.rest_name），同样分法。同一套的问答和翻译不出自同一段。
+# 问答题不够时自动减少套数（每套至少要有 sets.qa 道问答）。
+SETCFG = {"n": 6, "hot": 3, "terms": 20, "qa": 3, "tr": 3, "hot_name": "押题卷", "rest_name": "巩固卷", **COURSE["exam"].get("sets", {})}
+def prio(x, kind):
+    t = x["tags"].split()
+    if "hw" in t: return 0
+    if "case" in t: return 9
+    if "ppt" in t: return 1 if kind != "tr" or x.get("teach") else 2
+    if "lt" in t: return 3
+    return 4
+
+def make_sets(bank):
+    def ranked(xs, kind, extra=lambda x: 0):
+        return [x for _, _, _, x in sorted((prio(x, kind), extra(x), i, x) for i, x in enumerate(xs))]
+    pos = lambda xs: {x["id"]: i for i, x in enumerate(xs)}
+    SET_QA, SET_TR, SET_TERMS = SETCFG["qa"], SETCFG["tr"], SETCFG["terms"]
+    SET_N = max(0, min(SETCFG["n"], len(bank["qa"]) // max(1, SET_QA)))
+    SET_HOT = min(SETCFG["hot"], SET_N)
+    if not SET_N: return []
+    groups = [g for g in (list(range(SET_HOT)), list(range(SET_HOT, SET_N))) if g]
+    sets = [{"no": i + 1, "hot": i < SET_HOT, "qa": [], "tr": [], "terms": []} for i in range(SET_N)]
+    keys = lambda x: {p["key"] for p in x["paras"]}
+    def deal(xs, kind, per, extra=lambda x: 0, spread=True):
+        order, at = ranked(xs, kind, extra), pos(xs)
+        for g in groups:
+            take, order = order[:per * len(g)], order[per * len(g):]
+            if spread: take.sort(key=lambda x: at[x["id"]])  # 按课文顺序轮流分，每套前中后都有
+            for j, x in enumerate(take):
+                if kind not in ("qa", "tr"):
+                    sets[g[j % len(g)]][kind].append(x); continue
+                room = [i for i in g if len(sets[i][kind]) < per]
+                clash = lambda i, y: any(keys(y) & keys(q) for q in sets[i]["qa"] + sets[i]["tr"])
+                ok = [i for i in room if not clash(i, x)]
+                if not ok and prio(x, kind) > 0:  # 和这几套的大题撞段：换一道排在后面、不撞段的题，这道留给后面的卷子（作业原题不换）
+                    y = next((y for y in order if any(not clash(i, y) for i in room)), None)
+                    if y: order.remove(y); order.insert(0, x); x = y; ok = [i for i in room if not clash(i, x)]
+                pickable = ok or room
+                tgt = min(pickable, key=lambda i: (len(sets[i][kind]), (g.index(i) - j) % len(g)))
+                sets[tgt][kind].append(x)
+            if spread:
+                for i in g: sets[i][kind].sort(key=lambda x: at[x["id"]])
+    deal(bank["qa"], "qa", SET_QA)
+    deal(bank["trans"], "tr", SET_TR, lambda x: -len(x.get("teach", [])))
+    deal(bank["terms"], "terms", SET_TERMS, lambda x: 0 if x["lv"] == "c" else 1, spread=False)
+    out = []
+    for st in sets:
+        if not st["qa"]: continue
+        out.append({"no": st["no"], "hot": st["hot"], "tier": SETCFG["hot_name"] if st["hot"] else SETCFG["rest_name"],
+                    "has": [n for n, c in (("hw", 0), ("ppt", 1), ("case", 9)) if any(prio(x, k) == c or (c == 1 and prio(x, k) == 2) for k in ("qa", "tr") for x in st[k])],
+                    "items": [{"t": "term", "id": x["id"]} for x in st["terms"]] + [{"t": "qa", "id": x["id"]} for x in st["qa"]] + [{"t": "tr", "id": x["id"]} for x in st["tr"]]})
     return out
 
 def collect_errata(no):
@@ -806,7 +861,8 @@ def main():
             bank = build_bank(L)
             open(os.path.join(out, "parts", f"bank-l{L['no']}.json"), "w", encoding="utf-8").write(json.dumps(bank, ensure_ascii=False, separators=(",", ":")))
             L["bank"] = f"parts/bank-l{L['no']}.json"
-            L["bankSize"] = {"terms": len(bank["terms"]), "core": sum(1 for t in bank["terms"] if t["lv"] == "c"), "trans": len(bank["trans"]), "qa": len(bank["qa"]),
+            L["setSpec"] = {k: sum(1 for x in bank["sets"][0]["items"] if x["t"] == t) for k, t in (("term", "term"), ("qa", "qa"), ("tr", "tr"))} if bank["sets"] else None
+            L["bankSize"] = {"terms": len(bank["terms"]), "core": sum(1 for t in bank["terms"] if t["lv"] == "c"), "trans": len(bank["trans"]), "qa": len(bank["qa"]), "sets": len(bank["sets"]),
                              "hot": sum(1 for x in bank["terms"] + bank["trans"] + bank["qa"] if x["w"] >= 3)}
     C = COURSE
     course = {"id": C["id"], "title": C["title"], "subject": C["subject"], "textbook": C["textbook"], "student": C["student"],
